@@ -910,6 +910,13 @@ class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/35 text-white text-base f
 <span class="text-xs font-extrabold text-slate-700">→</span>
 </div>
 </button>
+<!-- 7c. Today's Summary (Admin / Treasurer / Secretary) -->
+<button type="button" id="menuTodayBtn" data-action="open-today-modal" class="hidden glass-pill-row w-full px-3.5 py-3 flex items-center justify-between gap-2.5 text-left">
+<div class="flex items-center gap-2.5 min-w-0">
+<span id="menuItemTodayText" class="text-xs sm:text-[13px] font-extrabold text-[#1e1215] leading-snug">Today's Summary</span>
+</div>
+<span class="text-xs font-extrabold text-slate-700">&rarr;</span>
+</button>
 <!-- 7b. Tally (Admin / Treasurer / Secretary) -->
 <button type="button" id="menuTallyBtn" data-action="open-tally-modal" class="hidden glass-pill-row w-full px-3.5 py-3 flex items-center justify-between gap-2.5 text-left">
 <div class="flex items-center gap-2.5 min-w-0">
@@ -1009,6 +1016,15 @@ DEDICATED SENT FOR APPROVAL MODAL (#sentForApprovalModal)
 <button type="button" data-action="close-modal" data-target="tallyModal" aria-label="Close" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold flex items-center justify-center cursor-pointer">✕</button>
 </div>
 <div id="tallyModalBody" class="p-4 sm:p-5 overflow-y-auto modal-scroll-area flex-1"></div>
+</div>
+</div>
+<div id="todayModal" data-action="backdrop-close" data-target="todayModal" class="modal-backdrop fixed inset-0 bg-black/55 backdrop-blur-xs items-center justify-center p-3 sm:p-4 overflow-y-auto">
+<div class="bg-[#fdfbf7] w-full max-w-md rounded-3xl shadow-2xl border border-[#d4af37] overflow-hidden my-auto flex flex-col max-h-[90vh]">
+<div class="bg-gradient-to-r from-[#2b090e] via-[#4a0e17] to-[#2b090e] text-white px-5 py-4 flex items-center justify-between shrink-0">
+<h3 id="todayModalTitle" class="text-base sm:text-lg font-extrabold text-[#f5b841]">Today's Summary</h3>
+<button type="button" data-action="close-modal" data-target="todayModal" aria-label="Close" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold flex items-center justify-center cursor-pointer">&#10005;</button>
+</div>
+<div id="todayModalBody" class="p-4 sm:p-5 overflow-y-auto modal-scroll-area flex-1"></div>
 </div>
 </div>
 <div id="dueCollModal" data-action="backdrop-close" data-target="dueCollModal" class="modal-backdrop fixed inset-0 bg-black/55 backdrop-blur-xs items-center justify-center p-3 sm:p-4 overflow-y-auto">
@@ -1989,6 +2005,15 @@ dueColDoneMsg: 'Due marked as collected.',
 dueColFailMsg: 'Could not be saved. Please try again.',
 dueCollTitle: 'Collected dues',
 tallyMenu: 'Tally',
+tdMenu: "Today's Summary",
+tdTitle: "Today's Summary",
+tdDateLbl: 'Date',
+tdCountTitle: 'Count the cash (today only)',
+tdCoins: 'Coins (total value)',
+tdDownload: 'Download image',
+tdOnlyToday: 'Cash check is available for today only.',
+tdNote: 'App Cash balance = all Cash income so far (excluding dues) minus all expenses so far. UPI and Bank income are not counted.',
+tdFileFail: 'Could not create the image. Please try again.',
 tallyTitle: 'Tally',
 tallyAskQ: 'Is there any income or expense not yet entered in the App? Do you want to add them?',
 tallyYes: 'Yes',
@@ -2431,6 +2456,15 @@ dueColDoneMsg: 'பாக்கி வசூலானதாகக் குற�
 dueColFailMsg: 'சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
 dueCollTitle: 'வசூலான பாக்கிகள்',
 tallyMenu: 'இருப்பு சரிபார்ப்பு',
+tdMenu: 'இன்றைய சுருக்கம்',
+tdTitle: 'இன்றைய சுருக்கம்',
+tdDateLbl: 'தேதி',
+tdCountTitle: 'பணம் எண்ணுதல் (இன்றைக்கு மட்டும்)',
+tdCoins: 'நாணயங்கள் (மொத்த மதிப்பு)',
+tdDownload: 'படத்தைப் பதிவிறக்கு',
+tdOnlyToday: 'பண சரிபார்ப்பு இன்றைக்கு மட்டுமே.',
+tdNote: 'App Cash கையிருப்பு = இதுவரை Cash வரவு (பாக்கி தவிர) − இதுவரை மொத்த செலவு. UPI, Bank வரவு சேராது.',
+tdFileFail: 'படத்தை உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
 tallyTitle: 'இருப்பு சரிபார்ப்பு',
 tallyAskQ: 'Appல் இன்னும் பதிவாகாத வரவு அல்லது செலவு ஏதேனும் உள்ளதா? அவற்றைச் சேர்க்க வேண்டுமா?',
 tallyYes: 'ஆம்',
@@ -3921,6 +3955,8 @@ const tallyBtn = document.getElementById('menuTallyBtn');
 try { ntfDetect(); } catch (_) {}
 ntfUpdateBadge();
 if (tallyBtn) tallyBtn.classList.toggle('hidden', !isAdminOrTreasurer());
+const todayBtn = document.getElementById('menuTodayBtn');
+if (todayBtn) todayBtn.classList.toggle('hidden', !isAdminOrTreasurer());
 const userAppBtn = document.getElementById('menuUserApprovalsBtn');
 const logoutLbl = document.getElementById('menuItem7Text');
 const adminOnly = isAdminUser();
@@ -4523,6 +4559,8 @@ menuItemSettleText: 'settleMenu',
 settleModalTitle: 'settleTitle',
 dueCollModalTitle: 'dueCollTitle',
 menuItemTallyText: 'tallyMenu',
+menuItemTodayText: 'tdMenu',
+todayModalTitle: 'tdTitle',
 tallyModalTitle: 'tallyTitle',
 notifModalTitle: 'ntfTitle',
 lblCashInHand: 'cashInHand',
@@ -5643,6 +5681,189 @@ return shareFileForUser(blob, 'Tally ' + p.year + '-' + p.month + '-' + p.day + 
 .then(fin)
 .catch(function () { fin(); showMessage(tr('msgErrorTitle'), tr('tallyFileFail'), 'warning'); });
 }
+/* ---------- Today's Summary (Admin / Treasurer / Secretary) ---------- */
+const TD_SERIES_ORDER = ['E', 'F', 'D', 'C', 'B', 'A', 'Z'];
+const TD_DENOMS = [500, 200, 100, 50, 20, 10];
+function tdTodayISO() { const p = getISTDateParts(new Date()); return p.year + '-' + p.month + '-' + p.day; }
+function tdFmtMoney(n) { return '₹ ' + Number(n || 0).toLocaleString('en-IN') + '/-'; }
+function computeToday() {
+const t = state.today || {};
+const sel = t.date || tdTodayISO();
+const isToday = sel === tdTodayISO();
+const inc = getIncomeList().filter(function (r) { return !r.Cancelled && r.Date === sel; });
+const mode = { 'Cash': 0, 'UPI': 0, 'Bank/Cheque': 0 };
+const cnt = { 'Cash': 0, 'UPI': 0, 'Bank/Cheque': 0 };
+inc.forEach(function (r) { mode[r.PaymentMode] = (mode[r.PaymentMode] || 0) + (Number(r.Amount) || 0); cnt[r.PaymentMode] = (cnt[r.PaymentMode] || 0) + 1; });
+const totalInc = mode['Cash'] + mode['UPI'] + mode['Bank/Cheque'];
+const dueNew = inc.reduce(function (sum, r) { return sum + (Number(r.Due) || 0); }, 0);
+const dueColl = getIncomeList().filter(function (r) {
+return !r.Cancelled && String(r.DueStatus || '') === 'Collected' && normalizeDateISO(pickField(r, ['DueCollectedOn'])) === sel;
+});
+const dueCollAmt = dueColl.reduce(function (sum, r) { return sum + (Number(r.DueCollected) || 0); }, 0);
+const exps = getExpenseList().filter(function (e) { return e.Date === sel; });
+const cat = {};
+exps.forEach(function (e) { const k = e.Category || '—'; if (!cat[k]) cat[k] = { n: 0, a: 0 }; cat[k].n++; cat[k].a += Number(e.Amount) || 0; });
+const totalExp = exps.reduce(function (sum, e) { return sum + (Number(e.Amount) || 0); }, 0);
+const ser = {};
+inc.forEach(function (r) {
+const m = /^([A-Z]+)[\s-]*0*(\d+)$/.exec(String(r.ReceiptNo || '').trim().toUpperCase());
+if (!m) return;
+const k = m[1], num = parseInt(m[2], 10);
+if (!ser[k]) ser[k] = { n: 0, minN: num, maxN: num, min: r.ReceiptNo, max: r.ReceiptNo };
+const o = ser[k]; o.n++;
+if (num < o.minN) { o.minN = num; o.min = r.ReceiptNo; }
+if (num > o.maxN) { o.maxN = num; o.max = r.ReceiptNo; }
+});
+const keys = Object.keys(ser).sort(function (a, b) {
+const ia = TD_SERIES_ORDER.indexOf(a), ib = TD_SERIES_ORDER.indexOf(b);
+if (ia >= 0 && ib >= 0) return ia - ib;
+if (ia >= 0) return -1;
+if (ib >= 0) return 1;
+return a < b ? -1 : a > b ? 1 : 0;
+});
+const dn = t.den || {};
+const notes = TD_DENOMS.map(function (d) { const c = tallyNum(dn[d]); return { d: d, c: c, v: d * c }; });
+const coins = tallyNum(dn.coins);
+const counted = notes.reduce(function (sum, x) { return sum + x.v; }, 0) + coins;
+const allInc = getIncomeList().filter(function (r) { return !r.Cancelled; });
+const aTotExp = getExpenseList().reduce(function (sum, e) { return sum + (Number(e.Amount) || 0); }, 0);
+const aPend = getPendingSettlements().reduce(function (sum, e) { return sum + (Number(e.Amount) || 0); }, 0);
+const aCashInc = allInc.reduce(function (sum, r) { return r.PaymentMode === 'Cash' ? sum + (Number(r.Amount) || 0) - (Number(r.Due) || 0) : sum; }, 0);
+const appCash = aCashInc - aTotExp + aPend;
+const entered = TD_DENOMS.some(function (d) { return tallyHasVal(dn[d]); }) || tallyHasVal(dn.coins);
+return { sel: sel, isToday: isToday, mode: mode, cnt: cnt, totalInc: totalInc, dueNew: dueNew, dueCollAmt: dueCollAmt, dueCollN: dueColl.length, cat: cat, totalExp: totalExp, net: totalInc - totalExp, ser: ser, keys: keys, nInc: inc.length, notes: notes, coins: coins, counted: counted, cashInc: aCashInc, allExp: aTotExp, pend: aPend, appCash: appCash, diff: counted - appCash, entered: entered };
+}
+function todaySheetHtml(c) {
+const parts = c.sel.split('-');
+let wd = '';
+try { wd = new Intl.DateTimeFormat('ta-IN', { weekday: 'long', timeZone: 'Asia/Kolkata' }).format(new Date(c.sel + 'T12:00:00+05:30')); } catch (_) {}
+const dateStr = parts[2] + '-' + parts[1] + '-' + parts[0] + (wd ? ', ' + wd + '.' : '');
+const who = actorNameNow();
+const r = state.currentUser && String(state.currentUser.Role || '').toLowerCase();
+const roleTxt = r === 'admin' ? 'நிர்வாகி' : r === 'treasurer' ? 'பொருளாளர்' : r === 'secretary' ? 'செயலாளர்' : '';
+const when = getCurrentISTDisplayDateTime();
+const L = function (a, b, sz) { return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:' + (sz || 13) + 'px;line-height:1.9;text-align:left"><span>' + a + '</span><span style="white-space:nowrap">' + b + '</span></div>'; };
+const sec = function (t) { return '<div style="font-size:12px;text-align:left;margin-top:8px;border-top:1px solid #ccc;padding-top:5px;color:#333">' + t + '</div>'; };
+const tot = function (a, b, sz) { return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:' + (sz || 14) + 'px;line-height:2.1;border-top:1px solid #111;border-bottom:1px solid #111;margin-top:4px"><span>' + a + '</span><span style="white-space:nowrap">' + b + '</span></div>'; };
+const rc = function (k) { return ' (' + c.cnt[k] + ' இரசீது)'; };
+let h = '<div id="todaySheet" style="width:100%;background:#fff;font-family:' + TALLY_FONT + ';color:#111;text-align:center;padding:18px 20px 14px;box-sizing:border-box;border:1px solid #e5e5e5">' +
+'<div style="font-size:12px;line-height:1.7">ஶ்ரீ குருப்பயோ நம:</div><div style="font-size:12px;line-height:1.7">ஶ்ரீ உலகம்மன் துணை</div>' +
+'<div style="font-size:15px;line-height:1.6">' + escapeHtml(I18N.ta.templeTitle) + '</div>' +
+'<div style="font-size:13px;line-height:1.6">' + escapeHtml(I18N.ta.pdfFestival) + '</div>' +
+'<div style="font-size:15px;margin:10px 0 3px;padding-top:9px;border-top:1px solid #111">' + (c.isToday ? 'இன்றைய வரவு செலவு' : 'நாளின் வரவு செலவு') + '</div>' +
+'<div style="font-size:13px;margin-bottom:6px">' + escapeHtml(dateStr) + '</div>' +
+sec('வரவு') + L('Cash' + rc('Cash'), tdFmtMoney(c.mode['Cash'])) + L('UPI' + rc('UPI'), tdFmtMoney(c.mode['UPI'])) + L('Bank / Cheque' + rc('Bank/Cheque'), tdFmtMoney(c.mode['Bank/Cheque'])) +
+tot('மொத்த வரவு', tdFmtMoney(c.totalInc), 15);
+if (c.dueNew > 0) h += L('இந்நாளின் பாக்கி', tdFmtMoney(c.dueNew), 12);
+if (c.dueCollAmt > 0) h += L('பாக்கி வசூல் (' + c.dueCollN + ' இரசீது)', tdFmtMoney(c.dueCollAmt), 12);
+h += sec('இரசீது தொடர் விவரம்');
+if (!c.keys.length) h += L('—', '', 12);
+c.keys.forEach(function (k) { const o = c.ser[k]; h += L('<b style="font-weight:700">' + escapeHtml(k) + '</b> : ' + escapeHtml(o.min) + (o.min === o.max ? '' : ' – ' + escapeHtml(o.max)), o.n + ' இரசீது'); });
+if (c.keys.length) h += '<div style="font-size:12px;text-align:right;padding-top:3px">மொத்தம் : ' + c.nInc + ' இரசீது (' + c.keys.length + ' தொடர்)</div>';
+h += sec('செலவு');
+const cn = Object.keys(c.cat);
+if (!cn.length) h += L('—', '', 12);
+cn.forEach(function (k) { h += L(escapeHtml(k) + ' (' + c.cat[k].n + ')', tdFmtMoney(c.cat[k].a)); });
+h += tot('மொத்த செலவு', tdFmtMoney(c.totalExp), 15);
+h += '<div style="display:flex;justify-content:space-between;gap:8px;font-size:18px;padding:9px 0;border-top:1px solid #111;border-bottom:1px solid #111;margin-top:12px"><span>' + (c.isToday ? 'இன்றைய மீதி' : 'நாளின் மீதி') + '</span><span style="white-space:nowrap">' + tdFmtMoney(c.net) + '</span></div>';
+if (c.isToday && c.entered) {
+h += sec('கையிருப்பு பணம் - மதிப்பு வாரியாக');
+c.notes.forEach(function (x) { if (x.c > 0) h += '<div style="display:grid;grid-template-columns:62px 22px 44px 18px 1fr;font-size:13px;line-height:1.9;text-align:left"><span>₹ ' + x.d + '</span><span style="text-align:center">×</span><span>' + x.c + '</span><span style="text-align:center">=</span><span style="text-align:right">' + tdFmtMoney(x.v) + '</span></div>'; });
+if (c.coins > 0) h += L('நாணயங்கள்', tdFmtMoney(c.coins));
+h += tot('எண்ணிய மொத்த பணம்', tdFmtMoney(c.counted), 14);
+h += L('இதுவரை Cash வரவு', tdFmtMoney(c.cashInc), 12);
+h += L('இதுவரை மொத்த செலவு (−)', tdFmtMoney(c.allExp), 12);
+if (c.pend > 0) h += L('உறுப்பினர் செலுத்திய செலவு (+)', tdFmtMoney(c.pend), 12);
+h += tot('Appல் உள்ள Cash கையிருப்பு', tdFmtMoney(c.appCash), 14);
+let d, col = '#111';
+if (c.diff === 0) d = 'வித்தியாசம் : ₹ 0/- · சரியாக உள்ளது';
+else if (c.diff > 0) { d = 'வித்தியாசம் : ' + tdFmtMoney(c.diff) + ' அதிகம்'; col = '#b42318'; }
+else { d = 'வித்தியாசம் : ' + tdFmtMoney(-c.diff) + ' குறைவு'; col = '#b42318'; }
+h += '<div style="font-size:14px;text-align:center;border:1px solid ' + col + ';color:' + col + ';padding:6px 0;margin-top:8px">' + d + '</div>';
+}
+h += '<div style="font-size:10.5px;color:#444;margin-top:12px">இந்தப் பதிவைப் பதிவிறக்கியவர்: ' + escapeHtml(who) + (roleTxt ? ' (' + roleTxt + ')' : '') + '<br>' + escapeHtml(when) + '</div></div>';
+return h;
+}
+function todayInputsHtml(c) {
+const t = state.today;
+const inp = function (id, label, val) { return '<div style="min-width:0"><label for="' + id + '" style="display:block;font-size:11px;font-weight:800;color:#4a0e17;margin-bottom:3px">' + escapeHtml(label) + '</label><input id="' + id + '" type="text" inputmode="numeric" autocomplete="off" value="' + escapeHtml(val || '') + '" style="width:100%;height:40px;border:1px solid #d4af37;border-radius:10px;background:#fff;padding:0 10px;font-weight:800;font-size:15px;color:#1e1215;box-sizing:border-box"></div>'; };
+let h = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><label for="todayDateInp" style="font-size:12px;font-weight:800;color:#4a0e17;white-space:nowrap">' + escapeHtml(tr('tdDateLbl')) + '</label><input id="todayDateInp" type="date" max="' + tdTodayISO() + '" value="' + escapeHtml(c.sel) + '" style="flex:1;min-width:0;height:42px;border:1px solid #d4af37;border-radius:12px;background:#fff;padding:0 10px;font-weight:800;font-size:15px;color:#1e1215;box-sizing:border-box"></div>';
+if (c.isToday) {
+h += '<div style="background:#fdf6e2;border:1px solid #d4af37;border-radius:14px;padding:10px 12px;margin-bottom:12px"><div style="font-size:12px;font-weight:800;color:#4a0e17;margin-bottom:8px">' + escapeHtml(tr('tdCountTitle')) + '</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">';
+TD_DENOMS.forEach(function (d) { h += inp('tdDen' + d, '₹ ' + d + ' ×', (t.den || {})[d]); });
+h += '</div><div style="margin-top:8px">' + inp('tdDenCoins', tr('tdCoins'), (t.den || {}).coins) + '</div><div style="font-size:10.5px;font-weight:700;color:#7c5318;margin-top:7px;line-height:1.4">' + escapeHtml(tr('tdNote')) + '</div></div>';
+} else {
+h += '<div style="font-size:11px;font-weight:700;color:#7c5318;margin-bottom:10px">' + escapeHtml(tr('tdOnlyToday')) + '</div>';
+}
+return h;
+}
+function renderTodaySheetOnly() {
+const w = document.getElementById('todaySheetWrap');
+if (w) w.innerHTML = todaySheetHtml(computeToday());
+}
+function renderTodayModal() {
+const b = document.getElementById('todayModalBody');
+if (!b) return;
+const c = computeToday();
+b.innerHTML = todayInputsHtml(c) + '<div id="todaySheetWrap">' + todaySheetHtml(c) + '</div>' +
+'<div style="display:flex;gap:8px;margin-top:12px">' + tallyBtn('today-download', tr('tdDownload'), true) + '</div>';
+}
+function todayReadInputs() {
+const t = state.today;
+if (!t.den) t.den = {};
+TD_DENOMS.forEach(function (d) { const e = document.getElementById('tdDen' + d); if (e) t.den[d] = e.value; });
+const k = document.getElementById('tdDenCoins'); if (k) t.den.coins = k.value;
+}
+function openTodayModal() {
+if (!isAdminOrTreasurer()) return;
+closeOverlay('navDrawer');
+state.today = { date: tdTodayISO(), den: {} };
+renderTodayModal();
+openOverlay('todayModal');
+syncFromSheet(true, true).then(function () {
+const m = document.getElementById('todayModal');
+if (m && m.classList.contains('open')) { todayReadInputs(); renderTodaySheetOnly(); }
+});
+}
+function downloadTodayImage() {
+const src = document.getElementById('todaySheet');
+if (!src) return;
+const btn = document.querySelector('#todayModalBody [data-action="today-download"]');
+if (btn) btn.disabled = true;
+const stage = document.createElement('div');
+stage.style.cssText = 'position:fixed;left:-10000px;top:0;width:480px;background:#fff;padding:12px;';
+stage.innerHTML = todaySheetHtml(computeToday());
+document.body.appendChild(stage);
+const fin = function () { if (stage.parentNode) stage.parentNode.removeChild(stage); if (btn) btn.disabled = false; };
+const fonts = (document.fonts && document.fonts.load)
+? Promise.all(['400 12px "TallyLat"', '700 12px "TallyLat"', '400 12px "TallyTa"'].map(function (f) { return document.fonts.load(f, 'அ A 1').catch(function () { return null; }); })).then(function () { return null; })
+: Promise.resolve();
+ensurePdfLibraries()
+.then(function () { return Promise.race([fonts, new Promise(function (r) { setTimeout(r, 4000); })]); })
+.then(function () { return window.html2canvas(stage, { scale: 2, backgroundColor: '#ffffff', useCORS: true }); })
+.then(function (canvas) {
+return new Promise(function (resolve, reject) { canvas.toBlob(function (bl) { bl ? resolve(bl) : reject(new Error('blob')); }, 'image/png'); });
+})
+.then(function (blob) { return shareFileForUser(blob, 'Summary ' + state.today.date + '.png'); })
+.then(fin)
+.catch(function () { fin(); showMessage(tr('msgErrorTitle'), tr('tdFileFail'), 'warning'); });
+}
+document.addEventListener('input', function (e) {
+const t = e.target;
+if (!t || !t.id || t.id.indexOf('tdDen') !== 0) return;
+t.value = t.value.replace(/[^\d]/g, '');
+if (!state.today) return;
+todayReadInputs();
+renderTodaySheetOnly();
+});
+document.addEventListener('change', function (e) {
+const t = e.target;
+if (!t || t.id !== 'todayDateInp' || !state.today) return;
+todayReadInputs();
+const v = String(t.value || '');
+state.today.date = /^\d{4}-\d{2}-\d{2}$/.test(v) && v <= tdTodayISO() ? v : tdTodayISO();
+renderTodayModal();
+});
 /* ---------- Notifications (Admin / Treasurer / Secretary) ---------- */
 const NTF_MAX = 50;
 function ntfKey() { return 'ntf_v1_' + String((state.currentUser && state.currentUser.Username) || '').trim().toLowerCase(); }
@@ -8863,6 +9084,15 @@ if (action === 'open-tally-modal') {
 openTallyModal();
 return;
 }
+if (action === 'open-today-modal') {
+openTodayModal();
+return;
+}
+if (action === 'today-download') {
+todayReadInputs();
+downloadTodayImage();
+return;
+}
 if (action === 'tally-download') {
 downloadTallyImage();
 return;
@@ -9393,7 +9623,7 @@ initApp();
 <script id="appUpdateCheck">
 /* APP_BUILD: change this value every time a new index.html is uploaded */
 (function () {
-  var APP_BUILD = '2026-12-31-r31';
+  var APP_BUILD = '2026-12-31-r33';
   var shown = false, busy = false;
   function ta() { try { return (document.documentElement.lang || '').indexOf('ta') === 0 || /[\u0B80-\u0BFF]/.test((document.getElementById('dashMenuLabel') || {}).textContent || ''); } catch (_) { return false; } }
   function banner() {
