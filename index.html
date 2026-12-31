@@ -5772,7 +5772,7 @@ h += sec('கையிருப்பு பணம் - மதிப்பு �
 c.notes.forEach(function (x) { if (x.c > 0) h += '<div style="display:grid;grid-template-columns:62px 22px 44px 18px 1fr;font-size:13px;line-height:1.9;text-align:left"><span>₹ ' + x.d + '</span><span style="text-align:center">×</span><span>' + x.c + '</span><span style="text-align:center">=</span><span style="text-align:right">' + tdFmtMoney(x.v) + '</span></div>'; });
 if (c.coins > 0) h += L('நாணயங்கள்', tdFmtMoney(c.coins));
 h += tot('எண்ணிய மொத்த பணம்', tdFmtMoney(c.counted), 14);
-h += '<div style="font-size:13px;text-align:center;border:1px solid #111;padding:7px 8px;margin-top:8px;line-height:1.6">UPI வரவு மற்றும் செலவுகளை Bank statementல் சரிபார்த்துக்கொள்ளவும்</div>';
+h += '<div style="font-size:13px;text-align:center;border:1px solid #b42318;color:#b42318;padding:7px 8px;margin-top:8px;line-height:1.6">UPI வரவு மற்றும் செலவுகளை Bank statementல் சரிபார்த்துக்கொள்ளவும்</div>';
 }
 h += '<div style="font-size:10.5px;color:#444;margin-top:12px">இந்தப் பதிவைப் பதிவிறக்கியவர்: ' + escapeHtml(who) + (roleTxt ? ' (' + roleTxt + ')' : '') + '<br>' + escapeHtml(when) + '</div></div>';
 return h;
@@ -9655,7 +9655,7 @@ initApp();
 <script id="appUpdateCheck">
 /* APP_BUILD: change this value every time a new index.html is uploaded */
 (function () {
-  var APP_BUILD = '2027-01-01-r38';
+  var APP_BUILD = '2027-01-01-r39';
   var shown = false, busy = false;
   function ta() { try { return (document.documentElement.lang || '').indexOf('ta') === 0 || /[\u0B80-\u0BFF]/.test((document.getElementById('dashMenuLabel') || {}).textContent || ''); } catch (_) { return false; } }
   function banner() {
