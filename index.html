@@ -2008,6 +2008,10 @@ tallyMenu: 'Tally',
 tdMenu: "Today's Summary",
 tdTitle: "Today's Summary",
 tdDateLbl: 'Date',
+tdCoinsShort: 'Coins',
+tdCountedTotal: 'Total counted',
+tdEnter: 'Enter',
+tdEdit: 'Edit',
 tdCountTitle: 'Count the cash (today only)',
 tdCoins: 'Coins (total value)',
 tdDownload: 'Download image',
@@ -2459,6 +2463,10 @@ tallyMenu: 'இருப்பு சரிபார்ப்பு',
 tdMenu: 'இன்றைய சுருக்கம்',
 tdTitle: 'இன்றைய சுருக்கம்',
 tdDateLbl: 'தேதி',
+tdCoinsShort: 'நாணயங்கள்',
+tdCountedTotal: 'எண்ணிய மொத்தம்',
+tdEnter: 'உள்ளிடு',
+tdEdit: 'திருத்து',
 tdCountTitle: 'பணம் எண்ணுதல் (இன்றைக்கு மட்டும்)',
 tdCoins: 'நாணயங்கள் (மொத்த மதிப்பு)',
 tdDownload: 'படத்தைப் பதிவிறக்கு',
@@ -5786,14 +5794,21 @@ return h;
 }
 function todayInputsHtml(c) {
 const t = state.today;
-const inp = function (id, label, val) { return '<div style="min-width:0"><label for="' + id + '" style="display:block;font-size:11px;font-weight:800;color:#4a0e17;margin-bottom:3px">' + escapeHtml(label) + '</label><input id="' + id + '" type="text" inputmode="numeric" autocomplete="off" value="' + escapeHtml(val || '') + '" style="width:100%;height:40px;border:1px solid #d4af37;border-radius:10px;background:#fff;padding:0 10px;font-weight:800;font-size:15px;color:#1e1215;box-sizing:border-box"></div>'; };
-let h = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><label for="todayDateInp" style="font-size:12px;font-weight:800;color:#4a0e17;white-space:nowrap">' + escapeHtml(tr('tdDateLbl')) + '</label><input id="todayDateInp" type="date" max="' + tdTodayISO() + '" value="' + escapeHtml(c.sel) + '" style="flex:1;min-width:0;height:42px;border:1px solid #d4af37;border-radius:12px;background:#fff;padding:0 10px;font-weight:800;font-size:15px;color:#1e1215;box-sizing:border-box"></div>';
+const dn = t.den || {};
+const lbl = 'font-size:14px;font-weight:800;color:#4a0e17;white-space:nowrap';
+const box = 'width:100%;height:44px;border:1px solid #d4af37;border-radius:12px;background:#fff;padding:0 12px;font-weight:800;font-size:17px;color:#1e1215;box-sizing:border-box';
+let h = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><label for="todayDateInp" style="font-size:13px;font-weight:800;color:#4a0e17;white-space:nowrap">' + escapeHtml(tr('tdDateLbl')) + '</label><input id="todayDateInp" class="td-date" type="date" max="' + tdTodayISO() + '" value="' + escapeHtml(c.sel) + '"></div>';
 if (c.isToday) {
-h += '<div style="background:#fdf6e2;border:1px solid #d4af37;border-radius:14px;padding:10px 12px;margin-bottom:12px"><div style="font-size:12px;font-weight:800;color:#4a0e17;margin-bottom:8px">' + escapeHtml(tr('tdCountTitle')) + '</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">';
-TD_DENOMS.forEach(function (d) { h += inp('tdDen' + d, '₹ ' + d + ' ×', (t.den || {})[d]); });
-h += '</div><div style="margin-top:8px">' + inp('tdDenCoins', tr('tdCoins'), (t.den || {}).coins) + '</div><div style="font-size:10.5px;font-weight:700;color:#7c5318;margin-top:7px;line-height:1.4">' + escapeHtml(tr('tdNote')) + '</div></div>';
+h += '<div style="background:#fdf6e2;border:1px solid #d4af37;border-radius:14px;padding:12px 12px 10px;margin-bottom:12px"><div style="font-size:13px;font-weight:800;color:#4a0e17;margin-bottom:10px">' + escapeHtml(tr('tdCountTitle')) + '</div>';
+TD_DENOMS.forEach(function (d) {
+const n = tallyNum(dn[d]);
+h += '<div style="display:grid;grid-template-columns:78px 1fr 118px;gap:8px;align-items:center;margin-bottom:8px"><span style="' + lbl + '">₹ ' + d + ' ×</span><input id="tdDen' + d + '" type="text" inputmode="numeric" autocomplete="off" value="' + escapeHtml(dn[d] || '') + '" style="' + box + '"><span id="tdVal' + d + '" style="font-size:15px;font-weight:800;color:#0f6b3f;text-align:right;white-space:nowrap">' + (n > 0 ? '= ' + tdFmtMoney(d * n) : '') + '</span></div>';
+});
+h += '<div style="display:grid;grid-template-columns:78px 1fr 118px;gap:8px;align-items:center;margin-bottom:4px"><span style="' + lbl + '">' + escapeHtml(tr('tdCoinsShort')) + '</span><input id="tdDenCoins" type="text" inputmode="numeric" autocomplete="off" value="' + escapeHtml(dn.coins || '') + '" style="' + box + '"><span id="tdValCoins" style="font-size:15px;font-weight:800;color:#0f6b3f;text-align:right;white-space:nowrap">' + (tallyNum(dn.coins) > 0 ? tdFmtMoney(tallyNum(dn.coins)) : '') + '</span></div>';
+h += '<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #d4af37;margin-top:8px;padding-top:9px;font-size:15px;font-weight:800;color:#4a0e17"><span>' + escapeHtml(tr('tdCountedTotal')) + '</span><span id="tdCountedTotal">' + tdFmtMoney(c.counted) + '</span></div>';
+h += '</div>';
 } else {
-h += '<div style="font-size:11px;font-weight:700;color:#7c5318;margin-bottom:10px">' + escapeHtml(tr('tdOnlyToday')) + '</div>';
+h += '<div style="font-size:12px;font-weight:700;color:#7c5318;margin-bottom:12px">' + escapeHtml(tr('tdOnlyToday')) + '</div>';
 }
 return h;
 }
@@ -5805,8 +5820,25 @@ function renderTodayModal() {
 const b = document.getElementById('todayModalBody');
 if (!b) return;
 const c = computeToday();
-b.innerHTML = todayInputsHtml(c) + '<div id="todaySheetWrap">' + todaySheetHtml(c) + '</div>' +
-'<div style="display:flex;gap:8px;margin-top:12px">' + tallyBtn('today-download', tr('tdDownload'), true) + '</div>';
+const btn = function (action, label, primary) { return '<button type="button" data-action="' + action + '" style="flex:1;height:46px;border-radius:999px;font-weight:800;font-size:14px;cursor:pointer;' + (primary ? 'background:linear-gradient(135deg,#4a0e17,#2b090e);color:#f5d98b;border:1.5px solid #d4af37' : 'background:#fff;color:#4a0e17;border:1.5px solid #d4af37') + '">' + escapeHtml(label) + '</button>'; };
+if (state.today.step === 'sheet') {
+b.innerHTML = '<div id="todaySheetWrap">' + todaySheetHtml(c) + '</div><div style="display:flex;gap:8px;margin-top:12px">' + btn('today-edit', tr('tdEdit'), false) + btn('today-download', tr('tdDownload'), true) + '</div>';
+} else {
+b.innerHTML = todayInputsHtml(c) + '<div style="display:flex;gap:8px">' + btn('today-enter', tr('tdEnter'), true) + '</div>';
+}
+}
+function todayLiveUpdate() {
+const dn = state.today.den || {};
+TD_DENOMS.forEach(function (d) {
+const n = tallyNum(dn[d]);
+const e = document.getElementById('tdVal' + d);
+if (e) e.textContent = n > 0 ? '= ' + tdFmtMoney(d * n) : '';
+});
+const ck = tallyNum(dn.coins);
+const ce = document.getElementById('tdValCoins');
+if (ce) ce.textContent = ck > 0 ? tdFmtMoney(ck) : '';
+const te = document.getElementById('tdCountedTotal');
+if (te) te.textContent = tdFmtMoney(computeToday().counted);
 }
 function todayReadInputs() {
 const t = state.today;
@@ -5817,12 +5849,12 @@ const k = document.getElementById('tdDenCoins'); if (k) t.den.coins = k.value;
 function openTodayModal() {
 if (!isAdminOrTreasurer()) return;
 closeOverlay('navDrawer');
-state.today = { date: tdTodayISO(), den: {} };
+state.today = { date: tdTodayISO(), den: {}, step: 'input' };
 renderTodayModal();
 openOverlay('todayModal');
 syncFromSheet(true, true).then(function () {
 const m = document.getElementById('todayModal');
-if (m && m.classList.contains('open')) { todayReadInputs(); renderTodaySheetOnly(); }
+if (m && m.classList.contains('open')) { if (state.today.step === 'sheet') { renderTodaySheetOnly(); } else { todayReadInputs(); todayLiveUpdate(); } }
 });
 }
 function downloadTodayImage() {
@@ -5854,7 +5886,7 @@ if (!t || !t.id || t.id.indexOf('tdDen') !== 0) return;
 t.value = t.value.replace(/[^\d]/g, '');
 if (!state.today) return;
 todayReadInputs();
-renderTodaySheetOnly();
+todayLiveUpdate();
 });
 document.addEventListener('change', function (e) {
 const t = e.target;
@@ -9088,8 +9120,18 @@ if (action === 'open-today-modal') {
 openTodayModal();
 return;
 }
-if (action === 'today-download') {
+if (action === 'today-enter') {
 todayReadInputs();
+state.today.step = 'sheet';
+renderTodayModal();
+return;
+}
+if (action === 'today-edit') {
+state.today.step = 'input';
+renderTodayModal();
+return;
+}
+if (action === 'today-download') {
 downloadTodayImage();
 return;
 }
@@ -9536,6 +9578,11 @@ initApp();
 }
 })();
 </script>
+<style id="todayCss">
+.td-date{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:46px;border:1px solid #d4af37;border-radius:12px;background:#fff;padding:0 12px;font-weight:800;font-size:16px;color:#1e1215;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;line-height:44px}
+.td-date::-webkit-date-and-time-value{text-align:center;margin:0;min-height:44px;line-height:44px}
+.td-date::-webkit-datetime-edit{padding:0;line-height:44px}
+</style>
 <style id="festLensCss">
 #v2TabBar .plus.fest{width:60px;height:60px;margin:-26px 6px 0;flex-direction:column;gap:0;padding:0;box-shadow:0 8px 20px rgba(74,14,23,.4),0 0 0 3px rgba(245,217,139,.5)}
 #v2TabBar .plus.fest .fn{font:900 23px/1 system-ui,sans-serif;color:#f5d98b;pointer-events:none}
@@ -9623,7 +9670,7 @@ initApp();
 <script id="appUpdateCheck">
 /* APP_BUILD: change this value every time a new index.html is uploaded */
 (function () {
-  var APP_BUILD = '2026-12-31-r33';
+  var APP_BUILD = '2027-01-01-r35';
   var shown = false, busy = false;
   function ta() { try { return (document.documentElement.lang || '').indexOf('ta') === 0 || /[\u0B80-\u0BFF]/.test((document.getElementById('dashMenuLabel') || {}).textContent || ''); } catch (_) { return false; } }
   function banner() {
