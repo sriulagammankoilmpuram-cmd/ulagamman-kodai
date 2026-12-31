@@ -191,8 +191,10 @@ background: #4a0e17;
 color: #ffffff;
 box-shadow: 0 2px 6px rgba(74, 14, 23, 0.3);
 }
+#dashboardView .lang-toggle-wrap { flex: 0 0 auto !important; width: max-content !important; min-width: max-content !important; max-width: none !important; white-space: nowrap; }
+#dashboardView .lang-pill-btn { flex: 0 0 auto !important; white-space: nowrap; }
+#notifBellBtn { flex: 0 0 auto !important; }
 @media (max-width: 400px) {
-#notifBellBtn + .lang-toggle-wrap { flex: none; }
 #notifBellBtn + .lang-toggle-wrap .lang-pill-btn { padding: 5px 9px; }
 #dashboardView .flex.items-center.justify-between.gap-2 > .flex.items-center.gap-1\.5 { min-width: 0; }
 #v2LastSync { min-width: 0; }
@@ -9304,10 +9306,94 @@ initApp();
 }
 })();
 </script>
+<style id="festLensCss">
+#v2TabBar .plus.fest{width:60px;height:60px;margin:-26px 6px 0;flex-direction:column;gap:0;padding:0;box-shadow:0 8px 20px rgba(74,14,23,.4),0 0 0 3px rgba(245,217,139,.5)}
+#v2TabBar .plus.fest .fn{font:900 23px/1 system-ui,sans-serif;color:#f5d98b;pointer-events:none}
+#v2TabBar .plus.fest .fl{font:800 9.5px/1.1 system-ui,'Noto Sans Tamil',sans-serif;color:#fff;margin-top:1px;pointer-events:none}
+#festLens{position:fixed;left:50%;transform:translateX(-50%) scale(.6);transform-origin:50% 100%;opacity:0;pointer-events:none;z-index:600;background:rgba(255,240,205,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1.5px solid rgba(212,175,55,.9);border-radius:26px;padding:9px 14px 8px;text-align:center;box-shadow:0 8px 22px rgba(74,14,23,.22);transition:transform .22s ease,opacity .22s ease;max-width:calc(100vw - 24px);font-family:system-ui,'Noto Sans Tamil',sans-serif}
+#festLens.on{transform:translateX(-50%) scale(1);opacity:1;pointer-events:auto}
+#festLens .ft{font-weight:800;font-size:11.5px;color:#4a0e17;white-space:nowrap}
+#festLens .fr{margin:5px 0 3px;display:flex;justify-content:center;align-items:baseline;white-space:nowrap}
+#festLens .fr b{font:900 17px/1 ui-monospace,Menlo,monospace;color:#7a1426}
+#festLens .fr i{font:700 9px system-ui,sans-serif;color:#5b3a2a;font-style:normal;margin:0 5px 0 2px}
+#festLens .fr span:last-child i{margin-right:0}
+#festLens .fb{display:flex;justify-content:center;align-items:center;gap:8px;font-weight:800;font-size:11.5px;color:#7a1426}
+#festLens .fh{border:1px solid #d4af37;background:rgba(255,255,255,.55);color:#4a0e17;border-radius:999px;padding:2px 9px;font:800 10.5px system-ui,'Noto Sans Tamil',sans-serif;cursor:pointer}
+</style>
+<script id="festCountdown">
+(function () {
+  var TARGET = new Date('2027-02-01T00:00:00+05:30').getTime();
+  var DAY = 86400000;
+  var btn = null, lens = null, timer = null, closeT = null, homeSvg = null;
+  function isEn() { var e = document.getElementById('dashLangEnBtn'); return !!(e && e.classList.contains('active')); }
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function parts(ms) { var s = Math.floor(ms / 1000); return { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60 }; }
+  function state() { var n = Date.now(); return n < TARGET ? 'before' : (n < TARGET + DAY ? 'today' : 'after'); }
+  function setBtn() {
+    btn = document.querySelector('#v2TabBar .plus');
+    if (!btn) return;
+    if (homeSvg === null) homeSvg = btn.innerHTML;
+    var st = state();
+    if (st === 'after') {
+      if (btn.classList.contains('fest')) { btn.classList.remove('fest'); btn.innerHTML = homeSvg; btn.setAttribute('data-action', 'v2-home'); btn.setAttribute('aria-label', 'Home'); }
+      hide(); return;
+    }
+    btn.classList.add('fest');
+    btn.setAttribute('data-action', 'fest-lens');
+    var en = isEn(), n, l;
+    if (st === 'today') { n = '\uD83D\uDE4F'; l = en ? 'Today' : '\u0B87\u0BA9\u0BCD\u0BB1\u0BC1'; }
+    else { n = String(parts(TARGET - Date.now()).d); l = en ? 'Days' : '\u0BA8\u0BBE\u0BB3\u0BCD'; }
+    btn.setAttribute('aria-label', en ? 'Festival countdown' : '\u0BB5\u0BBF\u0BB4\u0BBE \u0B95\u0BA3\u0B95\u0BCD\u0B95\u0BC1');
+    btn.innerHTML = '<span class="fn">' + n + '</span><span class="fl">' + l + '</span>';
+  }
+  function body() {
+    var en = isEn(), st = state();
+    if (st === 'today') {
+      return '<div class="ft">' + (en ? 'Madhukkodai Vizha' : '\u0BAE\u0BA4\u0BC1\u0B95\u0BCD\u0B95\u0BCA\u0B9F\u0BC8 \u0BB5\u0BBF\u0BB4\u0BBE') + '</div><div class="fr"><b>' + (en ? 'Today!' : '\u0B87\u0BA9\u0BCD\u0BB1\u0BC1 \u0BA4\u0BCA\u0B9F\u0B99\u0BCD\u0B95\u0BC1\u0B95\u0BBF\u0BB1\u0BA4\u0BC1') + '</b></div>' + foot(en, '');
+    }
+    var t = parts(Math.max(0, TARGET - Date.now()));
+    var u = function (n, l) { return '<span><b>' + n + '</b><i>' + l + '</i></span>'; };
+    return '<div class="ft">' + (en ? 'Madhukkodai Vizha in' : '\u0BAE\u0BA4\u0BC1\u0B95\u0BCD\u0B95\u0BCA\u0B9F\u0BC8 \u0BB5\u0BBF\u0BB4\u0BBE\u0BB5\u0BBF\u0BB1\u0BCD\u0B95\u0BC1 \u0B87\u0BA9\u0BCD\u0BA9\u0BC1\u0BAE\u0BCD') + '</div><div class="fr">' +
+      u(t.d, 'Days') + u(p2(t.h), 'Hrs') + u(p2(t.m), 'Min') + u(p2(t.s), 'Sec') + '</div>' + foot(en, en ? 'to go' : '\u0B89\u0BB3\u0BCD\u0BB3\u0BA9');
+  }
+  function foot(en, txt) {
+    return '<div class="fb">' + (txt ? '<span>' + txt + '</span>' : '') + '<button type="button" class="fh" data-action="v2-home">\uD83C\uDFE0 ' + (en ? 'Home' : '\u0BAE\u0BC1\u0B95\u0BAA\u0BCD\u0BAA\u0BC1') + '</button></div>';
+  }
+  function place() {
+    var bar = document.getElementById('v2TabBar');
+    if (!bar || !lens) return;
+    lens.style.bottom = (window.innerHeight - bar.getBoundingClientRect().top + 34) + 'px';
+  }
+  function render() { if (lens) lens.innerHTML = body(); setBtn(); }
+  function show() {
+    if (state() === 'after') return;
+    if (!lens) { lens = document.createElement('div'); lens.id = 'festLens'; lens.setAttribute('role', 'status'); document.body.appendChild(lens); }
+    render(); place();
+    requestAnimationFrame(function () { lens.classList.add('on'); });
+    clearInterval(timer); timer = setInterval(render, 1000);
+    clearTimeout(closeT); closeT = setTimeout(hide, 6000);
+  }
+  function hide() {
+    clearInterval(timer); clearTimeout(closeT);
+    if (lens) lens.classList.remove('on');
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.closest && t.closest('#v2TabBar .plus.fest')) { if (lens && lens.classList.contains('on')) hide(); else show(); return; }
+    if (lens && lens.classList.contains('on')) { hide(); }
+  }, true);
+  setInterval(setBtn, 30000);
+  setInterval(function () { if (!btn || !btn.classList.contains('fest')) setBtn(); }, 2000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setBtn(); });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#dashLangTaBtn,#dashLangEnBtn')) setTimeout(setBtn, 50); });
+  window.addEventListener('resize', place);
+  setBtn();
+})();
+</script>
 <script id="appUpdateCheck">
 /* APP_BUILD: change this value every time a new index.html is uploaded */
 (function () {
-  var APP_BUILD = '2026-12-31-r29';
+  var APP_BUILD = '2026-12-31-r31';
   var shown = false, busy = false;
   function ta() { try { return (document.documentElement.lang || '').indexOf('ta') === 0 || /[\u0B80-\u0BFF]/.test((document.getElementById('dashMenuLabel') || {}).textContent || ''); } catch (_) { return false; } }
   function banner() {
