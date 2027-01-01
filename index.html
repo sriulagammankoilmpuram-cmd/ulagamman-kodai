@@ -2166,6 +2166,13 @@ anaReceiptWise: '2. Receipt-wise Report',
 anaReceiptDesc: 'Receipt series & receipt-level income summary',
 anaMonthWise: '3. Month-wise Report',
 anaMonthDesc: 'Monthly income and expense comparison summary',
+anaDayWise: '3A. Day-wise Report',
+anaDayDesc: 'Every day from the first day: income, expense, due, balance and series-wise receipts',
+dwIncome: 'Income',
+dwExpense: 'Expense',
+dwNet: 'Day Balance',
+dwBal: 'Running Balance',
+dwSeriesNote: 'Receipt series: count | amount',
 anaTopDonors: '4. Top Donors Report',
 anaTopDonorsDesc: 'Filter top donors by minimum contribution amount',
 anaVillageWise: '5. Village-wise Income Report',
@@ -2621,6 +2628,13 @@ anaReceiptWise: '2. இரசீது வாரியான அறிக்க�
 anaReceiptDesc: 'இரசீது வாரியான வரவு சுருக்க பகுப்பாய்வு',
 anaMonthWise: '3. மாத வாரியான அறிக்கை',
 anaMonthDesc: 'மாதாந்திர வரவு மற்றும் செலவு சுருக்க ஒப்பீடு',
+anaDayWise: '3அ. நாள் வாரியான அறிக்கை',
+anaDayDesc: 'முதல் நாள் முதல் ஒவ்வொரு நாளின் வரவு, செலவு, பாக்கி, மீதி மற்றும் இரசீது தொடர் விவரம்',
+dwIncome: 'வரவு',
+dwExpense: 'செலவு',
+dwNet: 'மீதி',
+dwBal: 'மீதி இருப்பு',
+dwSeriesNote: 'இரசீது தொடர்: எண்ணிக்கை | தொகை',
 anaTopDonors: '4. முக்கிய நன்கொடையாளர்கள் அறிக்கை',
 anaTopDonorsDesc: 'குறைந்தபட்ச நன்கொடைத் தொகை அடிப்படையில் முக்கிய நன்கொடையாளர்கள்',
 anaVillageWise: '5. ஊர் வாரியான வரவு அறிக்கை',
@@ -6862,6 +6876,10 @@ return Array.prototype.map.call(tr2.querySelectorAll('td'), function (td) { retu
 if (filteredNow && headers.length && headers[0] === tr('colSno')) {
 rows = rows.map(function (r, i) { const c = r.slice(); c[0] = String(i + 1); return c; });
 }
+if (stmtType === 'due' && headers.length && headers[headers.length - 1] === tr('dueColHead')) {
+headers.pop();
+rows = rows.map(function (r) { return r.slice(0, headers.length); });
+}
 const income = getIncomeList();
 const expenses = getExpenseList();
 let summaryRows = [];
@@ -7823,6 +7841,7 @@ const cards = [
 { key: 'street', icon: '🏘️', title: tr('anaStreetWise'), desc: tr('anaStreetDesc') },
 { key: 'receipt', icon: '🧾', title: tr('anaReceiptWise'), desc: tr('anaReceiptDesc') },
 { key: 'month', icon: '📅', title: tr('anaMonthWise'), desc: tr('anaMonthDesc') },
+{ key: 'day', icon: '🗓️', title: tr('anaDayWise'), desc: tr('anaDayDesc') },
 { key: 'topdonors', icon: '🏆', title: tr('anaTopDonors'), desc: tr('anaTopDonorsDesc') },
 { key: 'village', icon: '🌾', title: tr('anaVillageWise'), desc: tr('anaVillageDesc') }
 ];
@@ -7869,6 +7888,7 @@ const titleMap = {
 street: tr('anaStreetWise'),
 receipt: tr('anaReceiptWise'),
 month: tr('anaMonthWise'),
+day: tr('anaDayWise'),
 topdonors: tr('anaTopDonors'),
 village: tr('anaVillageWise')
 };
@@ -7903,7 +7923,7 @@ const filterCardHtml =
 '<input type="date" id="anaToDate" max="' + today + '" value="' + escapeHtml(state.anaToDate) + '" class="w-full rounded-xl border border-[#d4af37] text-xs font-bold bg-white" />' +
 '</div>' +
 '</div>' +
-(sub === 'topdonors'
+(sub === 'day' ? '' : sub === 'topdonors'
 ? '<div>' +
 '<label for="topDonorMinInput" class="block text-xs font-extrabold text-[#4a0e17] mb-1">' + escapeHtml(tr('minContribLabel')) + '</label>' +
 '<input type="number" id="topDonorMinInput" min="0" step="500" value="' + escapeHtml(String(state.topDonorMinAmount)) + '" class="w-full h-[44px] px-3 rounded-xl border border-[#d4af37] text-sm font-extrabold text-[#4a0e17] bg-white" />' +
@@ -8059,6 +8079,90 @@ buildPdfButtonHtml() +
 '</div>';
 return;
 }
+if (sub === 'day') {
+const fmt = function (n) { return formatINR(n); };
+const serOf = function (rn) { const m = /^([A-Z]+)[\s-]*0*\d+$/.exec(String(rn || '').trim().toUpperCase()); return m ? m[1] : null; };
+const days = {};
+const dayOf = function (d) { if (!days[d]) days[d] = { inc: 0, due: 0, coll: 0, exp: 0, ser: {} }; return days[d]; };
+const serSet = {};
+activeIncome.forEach(function (r) {
+if (!r.Date) return;
+const o = dayOf(r.Date), amt = Number(r.Amount) || 0, du = Number(r.Due) || 0;
+o.inc += amt - du; o.due += du;
+const k = serOf(r.ReceiptNo);
+if (k) { serSet[k] = 1; if (!o.ser[k]) o.ser[k] = { n: 0, a: 0 }; o.ser[k].n++; o.ser[k].a += amt; }
+if (String(r.DueStatus || '') === 'Collected') {
+const cd = normalizeDateISO(pickField(r, ['DueCollectedOn']));
+if (cd) dayOf(cd).coll += Number(r.DueCollected) || 0;
+}
+});
+expenses.forEach(function (e) { if (e.Date) dayOf(e.Date).exp += Number(e.Amount) || 0; });
+const keys = Object.keys(days).sort();
+const serCols = TD_SERIES_ORDER.filter(function (k) { return serSet[k]; }).concat(Object.keys(serSet).filter(function (k) { return TD_SERIES_ORDER.indexOf(k) < 0; }).sort());
+const list = [];
+if (keys.length) {
+const endISO = keys[keys.length - 1] > today ? keys[keys.length - 1] : today;
+let cur = new Date(keys[0] + 'T00:00:00Z'), bal = 0;
+for (let guard = 0; guard < 2000; guard++) {
+const iso = cur.toISOString().slice(0, 10);
+if (iso > endISO) break;
+const o = days[iso] || { inc: 0, due: 0, coll: 0, exp: 0, ser: {} };
+const vin = o.inc + o.coll, net = vin - o.exp;
+bal += net;
+list.push({ iso: iso, inc: vin, exp: o.exp, due: o.due, net: net, bal: bal, ser: o.ser });
+cur = new Date(cur.getTime() + 86400000);
+}
+}
+const shown = list.filter(function (d) {
+if (state.anaFromDate && d.iso < state.anaFromDate) return false;
+if (state.anaToDate && d.iso > state.anaToDate) return false;
+return true;
+});
+const tIn = shown.reduce(function (s2, d) { return s2 + d.inc; }, 0);
+const tEx = shown.reduce(function (s2, d) { return s2 + d.exp; }, 0);
+const tDu = shown.reduce(function (s2, d) { return s2 + d.due; }, 0);
+const serCell = function (d, k) { const v = d.ser[k]; return v ? (v.n + ' | ' + fmt(v.a)) : '-'; };
+const lastBal = shown.length ? shown[shown.length - 1].bal : 0;
+state.lastPdfPayload = {
+title: tr('anaDayWise'),
+subtitle: filterSubtitle + '  |  ' + tr('dwSeriesNote'),
+headers: [tr('colDate'), tr('dwIncome'), tr('dwExpense'), tr('colDue'), tr('dwNet'), tr('dwBal')].concat(serCols),
+rows: shown.map(function (d) { return [formatDisplayDate(d.iso), fmt(d.inc), fmt(d.exp), fmt(d.due), fmt(d.net), fmt(d.bal)].concat(serCols.map(function (k) { return serCell(d, k); })); }),
+totalsLine: tr('dwIncome') + ': ' + fmt(tIn) + '  |  ' + tr('dwExpense') + ': ' + fmt(tEx) + '  |  ' + tr('colDue') + ': ' + fmt(tDu) + '  |  ' + tr('dwNet') + ': ' + fmt(tIn - tEx) + '  |  ' + tr('dwBal') + ': ' + fmt(lastBal)
+};
+const rowsHtml = shown.map(function (d) {
+return (
+'<tr class="hover:bg-amber-50/40">' +
+'<td class="px-3 py-2.5 whitespace-nowrap font-extrabold text-[#4a0e17]">' + escapeHtml(formatDisplayDate(d.iso)) + '</td>' +
+'<td class="px-3 py-2.5 whitespace-nowrap text-right font-extrabold text-emerald-700">' + escapeHtml(fmt(d.inc)) + '</td>' +
+'<td class="px-3 py-2.5 whitespace-nowrap text-right font-extrabold text-rose-700">' + escapeHtml(fmt(d.exp)) + '</td>' +
+'<td class="px-3 py-2.5 whitespace-nowrap text-right font-bold text-amber-700">' + escapeHtml(fmt(d.due)) + '</td>' +
+'<td class="px-3 py-2.5 whitespace-nowrap text-right font-extrabold ' + (d.net >= 0 ? 'text-[#4a0e17]' : 'text-rose-700') + '">' + escapeHtml(fmt(d.net)) + '</td>' +
+'<td class="px-3 py-2.5 whitespace-nowrap text-right font-extrabold ' + (d.bal >= 0 ? 'text-[#4a0e17]' : 'text-rose-700') + '">' + escapeHtml(fmt(d.bal)) + '</td>' +
+serCols.map(function (k) { return '<td class="px-3 py-2.5 whitespace-nowrap text-right font-semibold text-slate-700">' + escapeHtml(serCell(d, k)) + '</td>'; }).join('') +
+'</tr>'
+);
+}).join('');
+const thR = function (t) { return '<th class="px-3 py-2.5 text-right whitespace-nowrap">' + escapeHtml(t) + '</th>'; };
+body.innerHTML =
+filterCardHtml +
+'<div class="flex flex-wrap items-center justify-between gap-2">' +
+'<span class="text-xs font-extrabold text-[#4a0e17]">' + escapeHtml(tr('dwBal')) + ': ' + escapeHtml(fmt(lastBal)) + '</span>' +
+buildPdfButtonHtml() +
+'</div>' +
+'<p class="text-[11px] font-semibold text-slate-500">' + escapeHtml(tr('dwSeriesNote')) + '</p>' +
+'<div class="bg-white rounded-2xl border border-[#e7dcc6] shadow-2xs overflow-x-auto table-scroll">' +
+'<table class="w-full text-left border-collapse text-xs">' +
+'<thead class="bg-[#4a0e17] text-white text-[11px]"><tr>' +
+'<th class="px-3 py-2.5 whitespace-nowrap">' + escapeHtml(tr('colDate')) + '</th>' +
+thR(tr('dwIncome')) + thR(tr('dwExpense')) + thR(tr('colDue')) + thR(tr('dwNet')) + thR(tr('dwBal')) +
+serCols.map(function (k) { return thR(k); }).join('') +
+'</tr></thead>' +
+'<tbody class="divide-y divide-slate-200">' + (rowsHtml || '<tr><td colspan="' + (6 + serCols.length) + '" class="px-3 py-6 text-center text-slate-500">' + escapeHtml(tr('noDataText')) + '</td></tr>') + '</tbody>' +
+'</table>' +
+'</div>';
+return;
+}
 if (sub === 'month') {
 const monthMap = {};
 dateFilteredInc.forEach(function (r) {
@@ -8123,14 +8227,14 @@ if (sub === 'topdonors') {
 const minAmt = state.anaViewAllMode ? 0 : (Number(state.topDonorMinAmount) || 0);
 const donors = dateFilteredInc
 .filter(function (r) { return (Number(r.Amount) || 0) >= minAmt; })
-.sort(function (a, b) { return (Number(b.Amount) || 0) - (Number(a.Amount) || 0); });
+.sort(function (a, b) { return (Number(b.Amount) || 0) - (Number(a.Amount) || 0) || String(a.Date || '').localeCompare(String(b.Date || '')) || String(a.ReceiptNo || '').localeCompare(String(b.ReceiptNo || '')); });
 const totAmt = donors.reduce(function (s, r) { return s + (Number(r.Amount) || 0); }, 0);
 state.lastPdfPayload = {
 title: tr('anaTopDonors'),
 subtitle: state.anaViewAllMode ? tr('viewAllLabel') : (tr('minContribLabel') + ': ' + formatINR(minAmt)),
-headers: [tr('colDonorRank'), tr('colReceipt'), tr('colName'), tr('colStreet'), tr('colVillage'), tr('colAmount')],
+headers: [tr('colDonorRank'), tr('colDate'), tr('colReceipt'), tr('colName'), tr('colStreet'), tr('colVillage'), tr('colAmount')],
 rows: donors.map(function (r, i) {
-return ['#' + (i + 1), r.ReceiptNo, r.Name, r.Street || '-', r.Village || '-', formatINR(r.Amount)];
+return ['#' + (i + 1), formatDisplayDate(r.Date), r.ReceiptNo, r.Name, r.Street || '-', r.Village || '-', formatINR(r.Amount)];
 }),
 totalsLine: tr('totalCountLabel') + ': ' + donors.length + '  |  ' + tr('totalAmountLabel') + ': ' + formatINR(totAmt)
 };
@@ -8138,6 +8242,7 @@ const rowsHtml = donors.map(function (r, idx) {
 return (
 '<tr class="hover:bg-amber-50/40">' +
 '<td class="px-3 py-2.5 font-extrabold text-[#4a0e17]">#' + (idx + 1) + '</td>' +
+'<td class="px-3 py-2.5 whitespace-nowrap">' + escapeHtml(formatDisplayDate(r.Date)) + '</td>' +
 '<td class="px-3 py-2.5 whitespace-nowrap font-bold">' + escapeHtml(r.ReceiptNo) + '</td>' +
 '<td class="px-3 py-2.5 font-extrabold text-slate-900">' + escapeHtml(r.Name) + '</td>' +
 '<td class="px-3 py-2.5">' + escapeHtml(r.Street || '-') + '</td>' +
@@ -8157,6 +8262,7 @@ buildPdfButtonHtml() +
 '<thead class="bg-[#4a0e17] text-white text-[11px]">' +
 '<tr>' +
 '<th class="px-3 py-2.5">' + escapeHtml(tr('colDonorRank')) + '</th>' +
+'<th class="px-3 py-2.5">' + escapeHtml(tr('colDate')) + '</th>' +
 '<th class="px-3 py-2.5">' + escapeHtml(tr('colReceipt')) + '</th>' +
 '<th class="px-3 py-2.5">' + escapeHtml(tr('colName')) + '</th>' +
 '<th class="px-3 py-2.5">' + escapeHtml(tr('colStreet')) + '</th>' +
@@ -8164,7 +8270,7 @@ buildPdfButtonHtml() +
 '<th class="px-3 py-2.5 text-right">' + escapeHtml(tr('colAmount')) + '</th>' +
 '</tr>' +
 '</thead>' +
-'<tbody class="divide-y divide-slate-200">' + (rowsHtml || '<tr><td colspan="6" class="px-3 py-6 text-center text-slate-500">' + escapeHtml(tr('noDataText')) + '</td></tr>') + '</tbody>' +
+'<tbody class="divide-y divide-slate-200">' + (rowsHtml || '<tr><td colspan="7" class="px-3 py-6 text-center text-slate-500">' + escapeHtml(tr('noDataText')) + '</td></tr>') + '</tbody>' +
 '</table>' +
 '</div>';
 return;
@@ -8237,7 +8343,7 @@ return payload.headers.map(function (_h, ci) {
 if (ci === 0 && /s\.?\s?no|எண்/i.test(String(payload.headers[0]))) return 'center';
 const cells = payload.rows.map(function (r) { return String(r[ci] === undefined ? '' : r[ci]).trim(); }).filter(function (v) { return v !== ''; });
 const looksLikePhone = cells.some(function (v) { return /^\d{8,}$/.test(v); });
-const numeric = !looksLikePhone && cells.length > 0 && cells.every(function (v) { return /^(₹\s?)?-?[\d,]+(\.\d+)?$/.test(v) || v === '-'; });
+const numeric = !looksLikePhone && cells.length > 0 && cells.every(function (v) { return /^-?(₹\s?)?-?[\d,]+(\.\d+)?$/.test(v) || /^\d+\s\|\s-?₹\s?[\d,]+$/.test(v) || v === '-'; });
 return numeric ? 'right' : 'left';
 });
 }
@@ -8422,7 +8528,7 @@ const rows = Array.prototype.slice.call(fdoc.querySelectorAll('tbody tr'));
 const denseTbl = fdoc.querySelectorAll('thead th').length > 8;
 const padV = denseTbl ? 4 : 6;
 const uStyle = fdoc.createElement('style');
-uStyle.textContent = '.pdfmode tbody td{vertical-align:middle;padding-top:' + padV + 'px;padding-bottom:' + padV + 'px;line-height:1.25;overflow:hidden;word-break:break-word}.pdfmode tbody td.nw{white-space:nowrap;word-break:normal}.pdfmode tbody td .c{overflow:hidden}';
+uStyle.textContent = '.pdfmode tbody td{vertical-align:middle;padding-top:' + padV + 'px;padding-bottom:' + padV + 'px;line-height:1.6;overflow:hidden;word-break:break-word}.pdfmode tbody td.nw{white-space:nowrap;word-break:normal}.pdfmode tbody td .c{overflow:hidden;line-height:1.6}';
 fdoc.head.appendChild(uStyle);
 const bodyCells = Array.prototype.slice.call(fdoc.querySelectorAll('tbody td'));
 bodyCells.forEach(function (td) {
@@ -8437,7 +8543,7 @@ table.style.tableLayout = 'fixed';
 colHeads.forEach(function (th, i) { th.style.width = colWidths[i] + 'px'; });
 // Shrink the text of any cell that would need more than two lines, then give every row the same height.
 const baseFont = parseFloat(fdoc.defaultView.getComputedStyle(bodyCells[0] || table).fontSize) || 12;
-const lineOf = function (c) { return (parseFloat(fdoc.defaultView.getComputedStyle(c).fontSize) || baseFont) * 1.25; };
+const lineOf = function (c) { return (parseFloat(fdoc.defaultView.getComputedStyle(c).fontSize) || baseFont) * 1.6; };
 const cellFont = bodyCells.map(function () { return baseFont; });
 for (let round = 0; round < 10; round++) {
 const over = [];
@@ -8453,10 +8559,10 @@ bodyCells.forEach(function (td) {
 const c = td.firstChild;
 if (c.scrollHeight > lineOf(c) * 1.5) maxLines = 2;
 });
-const rowH = Math.ceil(maxLines * baseFont * 1.25 + padV * 2 + 1);
+const rowH = Math.ceil(maxLines * baseFont * 1.6 + padV * 2 + 1);
 bodyCells.forEach(function (td) {
 td.style.height = rowH + 'px';
-td.firstChild.style.maxHeight = (maxLines * baseFont * 1.25 + 1) + 'px';
+td.firstChild.style.maxHeight = (maxLines * baseFont * 1.6 + 1) + 'px';
 });
 const pageTop = pageEl.getBoundingClientRect().top;
 const heights = rows.map(function (r) { return r.getBoundingClientRect().height; });
@@ -9760,7 +9866,7 @@ initApp();
 <script id="appUpdateCheck">
 /* APP_BUILD: change this value every time a new index.html is uploaded */
 (function () {
-  var APP_BUILD = '2027-01-01-r40';
+  var APP_BUILD = '2027-01-01-r42';
   var shown = false, busy = false;
   function ta() { try { return (document.documentElement.lang || '').indexOf('ta') === 0 || /[\u0B80-\u0BFF]/.test((document.getElementById('dashMenuLabel') || {}).textContent || ''); } catch (_) { return false; } }
   function banner() {
