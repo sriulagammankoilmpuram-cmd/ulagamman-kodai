@@ -924,6 +924,13 @@ class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/35 text-white text-base f
 </div>
 <span class="text-xs font-extrabold text-slate-700">→</span>
 </button>
+<!-- 7c. Bank Transactions (Admin / Treasurer / Secretary) -->
+<button type="button" id="menuBankBtn" data-action="open-bank-modal" class="hidden glass-pill-row w-full px-3.5 py-3 flex items-center justify-between gap-2.5 text-left">
+<div class="flex items-center gap-2.5 min-w-0">
+<span id="menuItemBankText" class="text-xs sm:text-[13px] font-extrabold text-[#1e1215] leading-snug">Bank Transactions</span>
+</div>
+<span class="text-xs font-extrabold text-slate-700">→</span>
+</button>
 <!-- 8. User Registration Approvals (Admin Only) -->
 <button type="button" id="menuUserApprovalsBtn" data-action="open-user-approvals-modal" class="hidden glass-pill-row w-full px-3.5 py-3 flex items-center justify-between gap-2.5 text-left">
 <div class="flex items-center gap-2.5 min-w-0">
@@ -1016,6 +1023,15 @@ DEDICATED SENT FOR APPROVAL MODAL (#sentForApprovalModal)
 <button type="button" data-action="close-modal" data-target="tallyModal" aria-label="Close" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold flex items-center justify-center cursor-pointer">✕</button>
 </div>
 <div id="tallyModalBody" class="p-4 sm:p-5 overflow-y-auto modal-scroll-area flex-1"></div>
+</div>
+</div>
+<div id="bankModal" data-action="backdrop-close" data-target="bankModal" class="modal-backdrop fixed inset-0 bg-black/55 backdrop-blur-xs items-center justify-center p-3 sm:p-4 overflow-y-auto">
+<div class="bg-[#fdfbf7] w-full max-w-md rounded-3xl shadow-2xl border border-[#d4af37] overflow-hidden my-auto flex flex-col max-h-[90vh]">
+<div class="bg-gradient-to-r from-[#2b090e] via-[#4a0e17] to-[#2b090e] text-white px-5 py-4 flex items-center justify-between shrink-0">
+<h3 id="bankModalTitle" class="text-base sm:text-lg font-extrabold text-[#f5b841]">Bank Validation</h3>
+<button type="button" data-action="close-modal" data-target="bankModal" aria-label="Close" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold flex items-center justify-center cursor-pointer">✕</button>
+</div>
+<div id="bankModalBody" class="p-4 sm:p-5 overflow-y-auto modal-scroll-area flex-1"></div>
 </div>
 </div>
 <div id="todayModal" data-action="backdrop-close" data-target="todayModal" class="modal-backdrop fixed inset-0 bg-black/55 backdrop-blur-xs items-center justify-center p-3 sm:p-4 overflow-y-auto">
@@ -1369,6 +1385,15 @@ Edit / Delete Expense
 <input type="text" id="expPaidBy" value="கமிட்டி" autocomplete="off" class="w-full h-[44px] px-3 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:ring-2 focus:ring-rose-600 focus:outline-none" />
 <p id="lblPaidByHint" class="text-[11px] font-semibold text-slate-500 mt-1">கமிட்டி is filled in by default. Type a person's name if they paid from their own pocket.</p>
 </div>
+<div>
+<label for="expPaymentMode" class="block text-xs font-extrabold text-[#2b090e] mb-1">
+<span id="lblExpField7">7. Payment Mode</span>
+</label>
+<select id="expPaymentMode" class="w-full h-[44px] px-3 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:ring-2 focus:ring-rose-600 focus:outline-none">
+<option value="Cash">Cash</option>
+<option value="UPI">UPI</option>
+</select>
+</div>
 <div class="pt-1 flex items-center justify-end gap-2">
 <button type="button" id="btnResetExpense" data-action="reset-expense-form" class="h-[44px] px-3.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 cursor-pointer">
 Reset
@@ -1589,6 +1614,8 @@ expenses: [],
 users: [],
 modificationRequests: [],
 cancelledList: [],
+bankLines: [],
+bankMeta: [],
 loaded: false,
 lastSyncAt: 0,
 mutationGeneration: 0,
@@ -1973,6 +2000,7 @@ lblExp3: '3. Description',
 lblExp4: '4. Receiver Name',
 lblExp5: '5. Amount (₹)',
 lblExp6: '6. Paid By',
+lblExp7: '7. Payment Mode',
 paidByHint: 'கமிட்டி is filled in by default. Type a person\'s name if they paid from their own pocket.',
 settleMenu: 'To Settle',
 settleTitle: 'To Settle',
@@ -2006,6 +2034,7 @@ dueColFailMsg: 'Could not be saved. Please try again.',
 dueCollTitle: 'Collected dues',
 tallyMenu: 'Tally',
 tdMenu: "Today's Summary",
+bkMenu: 'Bank Transactions',
 tdTitle: "Today's Summary",
 tdDateLbl: 'Date',
 tdCoinsShort: 'Coins',
@@ -2435,6 +2464,7 @@ lblExp3: '3. விபரம்',
 lblExp4: '4. பெற்றுக்கொள்பவர் பெயர்',
 lblExp5: '5. தொகை (₹)',
 lblExp6: '6. செலுத்தியவர்',
+lblExp7: '7. செலுத்தும் முறை',
 paidByHint: 'கமிட்டி என்பது தானாக இருக்கும். சொந்தப் பணத்தில் செலவு செய்தவர் பெயரை தட்டச்சு செய்யவும்.',
 settleMenu: 'வழங்க வேண்டியவை',
 settleTitle: 'வழங்க வேண்டியவை',
@@ -2468,6 +2498,7 @@ dueColFailMsg: 'சேமிக்க முடியவில்லை. மீ�
 dueCollTitle: 'வசூலான பாக்கிகள்',
 tallyMenu: 'இருப்பு சரிபார்ப்பு',
 tdMenu: 'இன்றைய சுருக்கம்',
+bkMenu: 'வங்கி பரிவர்த்தனைகள்',
 tdTitle: 'இன்றைய சுருக்கம்',
 tdDateLbl: 'தேதி',
 tdCoinsShort: 'நாணயங்கள்',
@@ -2964,7 +2995,8 @@ ReceiverName: recVal,
 Amount: amtVal,
 ApprovalStatus: appStatus,
 PaidBy: String(pickField(e, ['PaidBy', 'Paid By']) || '').trim(),
-SettlementStatus: String(pickField(e, ['SettlementStatus', 'Settlement Status']) || '').trim()
+SettlementStatus: String(pickField(e, ['SettlementStatus', 'Settlement Status']) || '').trim(),
+PaymentMode: (normalizePaymentMode(String(pickField(e, ['PaymentMode', 'Payment Mode', 'Mode', 'PayMode']) || '').trim()) === 'UPI') ? 'UPI' : 'Cash'
 });
 });
 }
@@ -3466,6 +3498,18 @@ return rid === idUpper ? Object.assign({}, row, rec) : row;
 function applyConfirmedWriteLocally(action, data) {
 if (!data || typeof data !== 'object') return;
 const act = String(action || '').trim();
+if (act === 'saveBankUpload') {
+const have = {}; (dbState.bankLines || []).forEach(function (l) { have[String(l.LineKey)] = true; });
+const nowS = getCurrentISTDateTimeForDB();
+const fresh = (data.Lines || []).filter(function (l) { return l.LineKey && !have[l.LineKey]; }).map(function (l) { return Object.assign({}, l, { Decision: '', UploadedAt: nowS }); });
+dbState.bankLines = (dbState.bankLines || []).concat(fresh);
+dbState.bankMeta = (dbState.bankMeta || []).concat([Object.assign({}, data.Meta || {}, { UploadedAt: nowS, UploadedBy: actorNameNow(), LinesNew: fresh.length })]);
+return;
+}
+if (act === 'setBankDecision') {
+dbState.bankLines = (dbState.bankLines || []).map(function (l) { return String(l.LineKey) === String(data.LineKey) ? Object.assign({}, l, { Decision: data.Decision }) : l; });
+return;
+}
 if (act === 'addIncome') {
 const rcpt = String(data.ReceiptNo || '').trim().toUpperCase();
 const isCanc = data.Cancelled === true || String(data.Cancelled || '').toUpperCase() === 'YES' || String(data.Status || '').toLowerCase() === 'cancelled';
@@ -3810,7 +3854,11 @@ UpdatedAt: appDtVal || reqDtVal
 });
 });
 }
+if (Array.isArray(res.bankLines)) dbState.bankLines = res.bankLines;
+if (Array.isArray(res.bankMeta)) dbState.bankMeta = res.bankMeta;
 const payloadSig = JSON.stringify({
+b: dbState.bankLines || [],
+bm: dbState.bankMeta || [],
 i: dbState.income || [],
 e: dbState.expenses || [],
 u: dbState.users || [],
@@ -3979,6 +4027,8 @@ ntfUpdateBadge();
 if (tallyBtn) tallyBtn.classList.toggle('hidden', !isAdminOrTreasurer());
 const todayBtn = document.getElementById('menuTodayBtn');
 if (todayBtn) todayBtn.classList.toggle('hidden', !isAdminOrTreasurer());
+const bankBtn = document.getElementById('menuBankBtn');
+if (bankBtn) bankBtn.classList.toggle('hidden', !isAdminOrTreasurer());
 const userAppBtn = document.getElementById('menuUserApprovalsBtn');
 const logoutLbl = document.getElementById('menuItem7Text');
 const adminOnly = isAdminUser();
@@ -4284,6 +4334,8 @@ resetInactivityLogoutTimer();
 }
 function refreshOpenViewsOnLiveSync() {
 updateRoleBasedMenuVisibility();
+const bankM = document.getElementById('bankModal');
+if (bankM && bankM.classList.contains('open') && state.bank && !state.bank.busy && state.bank.view !== 'preview') renderBankModal();
 const sentModal = document.getElementById('sentForApprovalModal');
 if (sentModal && sentModal.classList.contains('open')) {
 renderSentForApprovalModal();
@@ -4576,12 +4628,14 @@ compareModalTitle: 'cmpModalTitle',
 accModalTitle: 'accModalTitle',
 menuItemCancelledText: 'cancelledMenu',
 lblExpField6: 'lblExp6',
+lblExpField7: 'lblExp7',
 lblPaidByHint: 'paidByHint',
 menuItemSettleText: 'settleMenu',
 settleModalTitle: 'settleTitle',
 dueCollModalTitle: 'dueCollTitle',
 menuItemTallyText: 'tallyMenu',
 menuItemTodayText: 'tdMenu',
+menuItemBankText: 'bkMenu',
 todayModalTitle: 'tdTitle',
 tallyModalTitle: 'tallyTitle',
 notifModalTitle: 'ntfTitle',
@@ -5116,6 +5170,7 @@ const actorName = (state.currentUser && (state.currentUser.FullName || state.cur
 if (!editId) {
 const newId = 'EXP-' + Date.now();
 const paidByVal = canonicalPaidBy(document.getElementById('expPaidBy').value);
+const expModeVal = (document.getElementById('expPaymentMode') && document.getElementById('expPaymentMode').value === 'UPI') ? 'UPI' : 'Cash';
 const newExp = {
 id: newId,
 ID: newId,
@@ -5129,6 +5184,7 @@ UpdatedBy: actorName,
 UpdatedAt: getCurrentISTDateTimeForDB(),
 ApprovalStatus: '',
 PaidBy: paidByVal,
+PaymentMode: expModeVal,
 SettlementStatus: paidByVal === COMMITTEE_LABEL ? '' : 'Pending',
 SettledOn: '',
 SettledBy: ''
@@ -5161,6 +5217,7 @@ Category: catVal,
 Description: descVal,
 ReceiverName: recVal,
 Amount: amtVal,
+PaymentMode: (document.getElementById('expPaymentMode') && document.getElementById('expPaymentMode').value === 'UPI') ? 'UPI' : 'Cash',
 Deleted: '',
 RequestedByRole: getCurrentRole(),
 RequestedByUsername: (state.currentUser && state.currentUser.Username) || '',
@@ -5277,6 +5334,8 @@ document.getElementById('expCategory').value = rec.Category || '';
 document.getElementById('expDescription').value = rec.Description || '';
 document.getElementById('expReceiverName').value = rec.ReceiverName || '';
 document.getElementById('expAmount').value = Number(rec.Amount) || 0;
+const pmEdit = document.getElementById('expPaymentMode');
+if (pmEdit) pmEdit.value = (rec.PaymentMode === 'UPI') ? 'UPI' : 'Cash';
 const pbEdit = document.getElementById('expPaidBy');
 if (pbEdit) { pbEdit.value = isCommitteeName(rec.PaidBy) ? COMMITTEE_LABEL : rec.PaidBy; pbEdit.disabled = true; }
 document.getElementById('expEditingBanner').classList.remove('hidden');
@@ -5556,7 +5615,10 @@ inc.forEach(function (r) { mode[r.PaymentMode] = (mode[r.PaymentMode] || 0) + (N
 const extra = t.hasExtra ? tallyNum(t.extra) : 0;
 const totalInc = mode['Cash'] + mode['UPI'] + mode['Bank/Cheque'] + extra;
 const extraExp = t.hasExtra ? tallyNum(t.extraExp) : 0;
-const totalExp = getExpenseList().reduce(function (sum, e) { return sum + (Number(e.Amount) || 0); }, 0) + extraExp;
+const expAll = getExpenseList();
+const expUpi = expAll.reduce(function (sum, e) { return sum + (e.PaymentMode === 'UPI' ? (Number(e.Amount) || 0) : 0); }, 0);
+const expCash = expAll.reduce(function (sum, e) { return sum + (e.PaymentMode === 'UPI' ? 0 : (Number(e.Amount) || 0)); }, 0);
+const totalExp = expAll.reduce(function (sum, e) { return sum + (Number(e.Amount) || 0); }, 0) + extraExp;
 const due = inc.reduce(function (sum, r) { return sum + (Number(r.Due) || 0); }, 0);
 const pending = getPendingSettlements().reduce(function (sum, e) { return sum + (Number(e.Amount) || 0); }, 0);
 const cash = tallyNum(t.cash);
@@ -5564,7 +5626,7 @@ const bank = tallyNum(t.bank);
 const net = totalInc - totalExp;
 const should = net + pending;
 const actual = bank + cash + due;
-return { mode: mode, cnt: cnt, extraExp: extraExp, extra: extra, hasExtra: !!t.hasExtra, totalInc: totalInc, totalExp: totalExp, due: due, pending: pending, cash: cash, bank: bank, net: net, should: should, actual: actual, diff: actual - should };
+return { expCash: expCash, expUpi: expUpi, mode: mode, cnt: cnt, extraExp: extraExp, extra: extra, hasExtra: !!t.hasExtra, totalInc: totalInc, totalExp: totalExp, due: due, pending: pending, cash: cash, bank: bank, net: net, should: should, actual: actual, diff: actual - should };
 }
 function tallyFmt(n) { return formatINR(n).replace(/^₹\s?/, '') + '/-'; }
 function tallySheetHtml(c) {
@@ -5604,7 +5666,7 @@ return '<div id="tallySheet" style="width:100%;background:#fdfbf7;font-family:' 
 tot(escapeHtml(tr('tallyTotalInc')), tallyFmt(c.totalInc), 15) + '</div>' +
 '<div style="display:grid;grid-template-columns:1fr 1fr 1.25fr;border-bottom:2px solid #4a0e17">' +
 '<div style="padding:10px 8px;border-right:' + B + '">' + colHead(escapeHtml(tr('tallyTotalInc'))) + '<div style="font-size:14px;font-weight:800">' + tallyFmt(c.totalInc) + '</div></div>' +
-'<div style="padding:10px 8px;border-right:' + B + '">' + colHead(escapeHtml(tr('tallyTotalExp'))) + '<div style="font-size:14px;font-weight:800">' + tallyFmt(c.totalExp) + '</div>' + (c.extraExp > 0 ? '<div style="font-size:10.5px;font-weight:700;color:#555;margin-top:4px;line-height:1.35">(' + escapeHtml(tr('tallyNotInAppExp')) + ': ' + tallyFmt(c.extraExp) + ')</div>' : '') + '</div>' +
+'<div style="padding:10px 8px;border-right:' + B + '">' + colHead(escapeHtml(tr('tallyTotalExp'))) + '<div style="font-size:14px;font-weight:800">' + tallyFmt(c.totalExp) + '</div><div style="margin-top:4px">' + mini('Cash', tallyFmt(c.expCash)) + mini('UPI', tallyFmt(c.expUpi)) + '</div>' + (c.extraExp > 0 ? '<div style="font-size:10.5px;font-weight:700;color:#555;margin-top:4px;line-height:1.35">(' + escapeHtml(tr('tallyNotInAppExp')) + ': ' + tallyFmt(c.extraExp) + ')</div>' : '') + '</div>' +
 '<div style="padding:10px 8px">' + colHead(escapeHtml(tr('tallyBalHeld'))) + mini('Bank Balance', tallyFmt(c.bank)) + mini('Cash In Hand', tallyFmt(c.cash)) + mini(escapeHtml(tr('tallyDueLbl')), tallyFmt(c.due)) + tot('', tallyFmt(c.actual)) + '</div></div>' +
 '<div style="display:grid;grid-template-columns:1fr 1fr">' +
 '<div style="padding:12px 10px;border-right:' + B + '">' + shouldCol + '</div>' +
@@ -5633,7 +5695,13 @@ h = '<div style="background:#fdf6e2;border:1px solid #d4af37;border-radius:16px;
 h = err + tallyInputHtml('tallyExtraInp', tr('tallyAmtLbl'), t.extra) + tallyInputHtml('tallyExtraExpInp', tr('tallyExpLbl'), t.extraExp) +
 '<div style="display:flex;gap:8px">' + tallyBtn('tally-back', tr('tallyBack'), false) + tallyBtn('tally-amt-next', tr('tallyNext'), true) + '</div>';
 } else if (t.step === 'cb') {
-h = err + tallyInputHtml('tallyCashInp', tr('tallyCashLbl'), t.cash) + tallyInputHtml('tallyBankInp', tr('tallyBankLbl'), t.bank) +
+if (!t.bankPre) {
+t.bankPre = '-';
+const bm = bkLatestMeta();
+if (bm && !tallyHasVal(t.bank)) { t.bank = String(Math.round(bm.effective != null ? bm.effective : bm.closing)); t.bankPre = t.bank; t.bankHint = bt('as per bank statement dated ' + formatDisplayDate(bm.to || bm.balDate) + ' (uploaded ' + bkStampToShort(bm.at) + ')', 'வங்கி Statement (' + formatDisplayDate(bm.to || bm.balDate) + ') படி · பதிவேற்றியது ' + bkStampToShort(bm.at)); }
+}
+const bankHintHtml = (t.bankHint && t.bank === t.bankPre) ? '<div style="font-size:11px;font-weight:700;color:#7a5c1e;margin:-6px 0 12px">' + escapeHtml(t.bankHint) + '</div>' : '';
+h = err + tallyInputHtml('tallyCashInp', tr('tallyCashLbl'), t.cash) + tallyInputHtml('tallyBankInp', tr('tallyBankLbl'), t.bank) + bankHintHtml +
 '<div style="display:flex;gap:8px">' + tallyBtn('tally-back', tr('tallyBack'), false) + tallyBtn('tally-calc', tr('tallyCheck'), true) + '</div>';
 } else {
 h = tallySheetHtml(computeTally()) +
@@ -5703,6 +5771,486 @@ return shareFileForUser(blob, 'Tally ' + p.year + '-' + p.month + '-' + p.day + 
 .then(fin)
 .catch(function () { fin(); showMessage(tr('msgErrorTitle'), tr('tallyFileFail'), 'warning'); });
 }
+/* ---------- Bank Validation: statement reader (pure functions) ---------- */
+function bkNum(t) { return parseFloat(String(t).replace(/,/g, '')) || 0; }
+function bkParseStatement(items) {
+  const MON = { jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06', jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12' };
+  const byPage = {};
+  (items || []).forEach(function (it) { if (String(it.s).trim()) (byPage[it.p] = byPage[it.p] || []).push(it); });
+  const rows = [];
+  Object.keys(byPage).map(Number).sort(function (a, b) { return a - b; }).forEach(function (pg) {
+    const arr = byPage[pg].sort(function (a, b) { return (b.y - a.y) || (a.x - b.x); });
+    let cur = null;
+    arr.forEach(function (it) {
+      if (cur && Math.abs(cur.y - it.y) <= 6) cur.items.push(it);
+      else { cur = { y: it.y, items: [it] }; rows.push(cur); }
+    });
+  });
+  rows.forEach(function (r) {
+    r.items.sort(function (a, b) { return a.x - b.x; });
+    r.text = r.items.map(function (i) { return String(i.s).trim(); }).join(' ').replace(/\s+/g, ' ').trim();
+  });
+  const all = rows.map(function (r) { return r.text; }).join('\n');
+  const meta = { from: '', to: '', closing: 0, balDate: '', effective: null, effDate: '', opening: 0 };
+  let m = /PERIOD OF\s*:?\s*(\d{4}-\d{2}-\d{2})\s*to\s*(\d{4}-\d{2}-\d{2})/i.exec(all);
+  if (m) { meta.from = m[1]; meta.to = m[2]; }
+  m = /Effective available balance as on\s+(\d{2})-(\d{2})-(\d{4})[^\n]*?INR\s*(-?[\d,]+\.\d{2})/i.exec(all);
+  if (m) { meta.effective = bkNum(m[4]); meta.effDate = m[3] + '-' + m[2] + '-' + m[1]; }
+  const dateRe = /^\d{2}-[A-Za-z]{3}-\d{2}\b/;
+  const blocks = [];
+  let cur = null, totals = null;
+  rows.forEach(function (r) {
+    const t = r.text;
+    if (/^Effective available balance/i.test(t) || /^\*\*/.test(t)) { cur = null; return; }
+    if (/^Page \d+ of \d+$/i.test(t)) return;
+    if (dateRe.test(t)) { cur = { text: t }; blocks.push(cur); return; }
+    if (!cur) return;
+    if (/^[\d,]+\.\d{2}\s+[\d,]+\.\d{2}$/.test(t)) { const p = t.split(' '); totals = { debit: bkNum(p[0]), credit: bkNum(p[1]) }; cur = null; return; }
+    cur.text += ' ' + t;
+  });
+  let lines = [];
+  let unread = 0;
+  blocks.forEach(function (b) {
+    const x = /^(\d{2})-([A-Za-z]{3})-(\d{2})\s*(?:\(\d{2}-[A-Za-z]{3}-\d{2}\))?\s*(.*?)\s+(-|\d[\d,]*\.\d{2})\s+(-|\d[\d,]*\.\d{2})\s+(\d[\d,]*\.\d{2})(?:\s*\(\d{2}-[A-Za-z]{3}-\d{2}\).*)?\s*$/.exec(b.text);
+    if (!x || !MON[x[2].toLowerCase()]) { unread++; return; }
+    const iso = '20' + x[3] + '-' + MON[x[2].toLowerCase()] + '-' + x[1];
+    const part = x[4];
+    const isDr = x[5] !== '-';
+    const amt = bkNum(isDr ? x[5] : x[6]);
+    const upi = /UPI\/(\d{6,})\/(CR|DR)/i.exec(part);
+    let ref = upi ? upi[1] : '';
+    if (!ref) { const tk = part.replace(/\s+(Transfer|Debit|Credit|Cheque|Clearing)\s*$/i, '').split(' '); ref = tk[tk.length - 1] || ''; }
+    let type;
+    if (upi && upi[2].toUpperCase() === 'CR' && !isDr) type = 'UPI_CR';
+    else if (upi && upi[2].toUpperCase() === 'DR' && isDr) type = 'UPI_DR';
+    else if (!isDr && /BY CASH|CASH DEP|\bBNA\b|\bCDM\b|CASH DEPOSIT/i.test(part)) type = 'CASH';
+    else if (!isDr && /\bINT\.?\s?PD|INTEREST|\bINT\b/i.test(part)) type = 'INTEREST';
+    else if (isDr && /CHARGE|CHGS|\bFEE\b|\bGST\b|\bSMS\b|ISSUANCE/i.test(part)) type = 'CHARGE';
+    else type = isDr ? 'OTHER_DR' : 'OTHER_CR';
+    let name = '';
+    const nm = /\/(?:CR|DR)\s*\/\s*([^/]*)/i.exec(part);
+    if (nm) name = nm[1].replace(/\s+/g, ' ').replace(/\s+[A-Z]\d{6,}\b.*$/, '').trim();
+    lines.push({ date: iso, type: type, amount: amt, dir: isDr ? 'DR' : 'CR', balance: bkNum(x[7]), ref: ref, name: name });
+  });
+  if (lines.length > 1 && lines[0].date < lines[lines.length - 1].date) lines.reverse(); // make newest first
+  let breaks = 0;
+  for (let i = 0; i < lines.length - 1; i++) {
+    const signed = lines[i].dir === 'CR' ? lines[i].amount : -lines[i].amount;
+    if (Math.abs(lines[i].balance - (lines[i + 1].balance + signed)) > 0.5) breaks++;
+  }
+  const sumD = lines.reduce(function (s, l) { return s + (l.dir === 'DR' ? l.amount : 0); }, 0);
+  const sumC = lines.reduce(function (s, l) { return s + (l.dir === 'CR' ? l.amount : 0); }, 0);
+  let totalsOk = null;
+  if (totals) totalsOk = Math.abs(totals.debit - sumD) < 0.5 && Math.abs(totals.credit - sumC) < 0.5;
+  if (lines.length) {
+    meta.closing = lines[0].balance; meta.balDate = lines[0].date;
+    const last = lines[lines.length - 1];
+    meta.opening = last.balance - (last.dir === 'CR' ? last.amount : -last.amount);
+    if (!meta.from) meta.from = last.date;
+    if (!meta.to) meta.to = lines[0].date;
+  }
+  const seen = {};
+  lines.forEach(function (l) {
+    let k = l.date + '|' + l.type + '|' + l.amount.toFixed(2) + '|' + l.ref;
+    if (seen[k]) { seen[k]++; k += '#' + seen[k]; } else seen[k] = 1;
+    l.key = k;
+  });
+  return { lines: lines, meta: meta, checks: { breaks: breaks, totalsOk: totalsOk, unread: unread, sumD: sumD, sumC: sumC } };
+}
+
+/* ---------- Bank Validation (Admin / Treasurer / Secretary) ---------- */
+function bt(en, ta) { return state.lang === 'ta' ? ta : en; }
+state.bank = { view: 'home', preview: null, busy: false, err: '', msg: '', crossAll: false };
+state.bankNames = {}; // payer names live in memory only for this session - never saved to the Sheet
+const BK_TYPE_TA = { CASH: 'ரொக்க வைப்பு', INTEREST: 'வட்டி வரவு', CHARGE: 'வங்கிக் கட்டணம்' };
+const BK_TYPE_EN = { CASH: 'Cash deposit', INTEREST: 'Interest', CHARGE: 'Bank charge' };
+function bkIsCredit(t) { return t === 'UPI_CR' || t === 'CASH' || t === 'INTEREST' || t === 'OTHER_CR'; }
+function bkR2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+function bkLines() {
+return (Array.isArray(dbState.bankLines) ? dbState.bankLines : []).map(function (l) {
+return { key: String(l.LineKey || ''), date: normalizeDateISO(l.Date), type: String(l.Type || ''), amount: Number(l.Amount) || 0, balance: Number(l.Balance) || 0, ref: String(l.Ref || ''), decision: String(l.Decision || '') };
+}).filter(function (l) { return l.key && l.date; });
+}
+function bkMetas() {
+return (Array.isArray(dbState.bankMeta) ? dbState.bankMeta : []).map(function (m) {
+return { at: String(m.UploadedAt || ''), by: String(m.UploadedBy || ''), from: normalizeDateISO(m.FromDate), to: normalizeDateISO(m.ToDate), closing: Number(m.ClosingBalance) || 0, balDate: normalizeDateISO(m.BalanceDate), effective: (m.EffectiveBalance === '' || m.EffectiveBalance == null) ? null : Number(m.EffectiveBalance), nNew: Number(m.LinesNew) || 0 };
+});
+}
+function bkLatestMeta() { const a = bkMetas(); return a.length ? a[a.length - 1] : null; }
+function bkStampToShort(s) { const m = /^(\d{2}-\d{2}-\d{4})\s+(\d{2}):(\d{2})/.exec(String(s || '')); if (!m) return String(s || ''); let h = parseInt(m[2], 10); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return m[1] + ' ' + String(h).padStart(2, '0') + ':' + m[3] + ' ' + ap; }
+function bkAppUpi() {
+const inc = {}, exp = {};
+getIncomeList().forEach(function (r) {
+if (r.Cancelled || r.PaymentMode !== 'UPI') return;
+const a = (Number(r.Amount) || 0) - (Number(r.Due) || 0);
+if (!(a > 0) || !r.Date) return;
+(inc[r.Date] = inc[r.Date] || []).push({ amt: a, rc: r.ReceiptNo });
+});
+getExpenseList().forEach(function (e) {
+if (e.PaymentMode !== 'UPI' || /reject/i.test(String(e.ApprovalStatus || ''))) return;
+const a = Number(e.Amount) || 0;
+if (!(a > 0)) return;
+let d = e.Date;
+if (!isCommitteeName(e.PaidBy)) {
+if (String(e.SettlementStatus || '') !== 'Settled') return; // member paid, money not yet out of the bank
+const m = /^(\d{2})-(\d{2})-(\d{4})/.exec(String(e.SettledOn || ''));
+d = m ? (m[3] + '-' + m[2] + '-' + m[1]) : normalizeDateISO(e.SettledOn);
+}
+if (!d) return;
+(exp[d] = exp[d] || []).push({ amt: a, rc: e.Category || '' });
+});
+return { inc: inc, exp: exp };
+}
+function bkSum(list) { return (list || []).reduce(function (s, x) { return s + x.amt; }, 0); }
+function bkCompute() {
+const lines = bkLines(), metas = bkMetas();
+if (!lines.length || !metas.length) return null;
+const today = tdTodayISO();
+let covStart = lines[0].date, covEnd = lines[0].date;
+lines.forEach(function (l) { if (l.date < covStart) covStart = l.date; if (l.date > covEnd) covEnd = l.date; });
+metas.forEach(function (m) { if (m.from && m.from < covStart) covStart = m.from; if (m.to && m.to > covEnd) covEnd = m.to; });
+const app = bkAppUpi();
+const bank = { UPI_CR: {}, UPI_DR: {} };
+lines.forEach(function (l) { if (bank[l.type]) (bank[l.type][l.date] = bank[l.type][l.date] || []).push(l); });
+const dates = {};
+[app.inc, app.exp, bank.UPI_CR, bank.UPI_DR].forEach(function (o) { Object.keys(o).forEach(function (d) { if (d >= covStart && d <= covEnd) dates[d] = true; }); });
+const days = Object.keys(dates).sort();
+const out = { covStart: covStart, covEnd: covEnd, days: days.length, matchedDays: 0, mism: [], totals: { appInc: 0, bankCr: 0, appExp: 0, bankDr: 0 }, noBankDays: 0, all: [] };
+Object.keys(app.inc).concat(Object.keys(app.exp)).forEach(function (d) { if (d < covStart) out.noBankDays++; });
+days.forEach(function (d) {
+let bad = false;
+[['INC', app.inc[d] || [], bank.UPI_CR[d] || []], ['EXP', app.exp[d] || [], bank.UPI_DR[d] || []]].forEach(function (pair) {
+const appL = pair[1], bankAll = pair[2];
+const counted = bankAll.filter(function (l) { return l.decision !== 'Ignore'; });
+const ignored = bankAll.filter(function (l) { return l.decision === 'Ignore'; });
+const a = bkR2(bkSum(appL)), b = bkR2(counted.reduce(function (s, l) { return s + l.amount; }, 0));
+if (pair[0] === 'INC') { out.totals.appInc += a; out.totals.bankCr += b; } else { out.totals.appExp += a; out.totals.bankDr += b; }
+const okRow = Math.abs(b - a) < 0.5;
+if (okRow) { if (a > 0 || b > 0) out.all.push({ date: d, type: pair[0], app: a, bank: b, diff: 0, ok: true, unmatched: [], ignored: ignored, appOnly: [] }); return; }
+bad = true;
+const pool = appL.slice();
+const unmatched = [];
+counted.forEach(function (l) {
+const i = pool.findIndex(function (x) { return Math.abs(x.amt - l.amount) < 0.01; });
+if (i >= 0) pool.splice(i, 1); else unmatched.push(l);
+});
+const mrow = { date: d, type: pair[0], app: a, bank: b, diff: bkR2(b - a), ok: false, unmatched: unmatched, ignored: ignored, appOnly: pool };
+out.mism.push(mrow); out.all.push(mrow);
+});
+if (!bad) out.matchedDays++;
+});
+const srt = function (x, y) { return x.date < y.date ? 1 : x.date > y.date ? -1 : (x.type < y.type ? -1 : 1); };
+out.mism.sort(srt); out.all.sort(srt);
+return out;
+}
+function bkDayCheck(date) {
+const app = bkAppUpi();
+const hasApp = (app.inc[date] || []).length > 0 || (app.exp[date] || []).length > 0;
+const c = bkCompute();
+if (!c || date < c.covStart || date > c.covEnd) return hasApp ? { missing: true } : { none: true };
+const pick = function (t) { const r = c.all.filter(function (x) { return x.date === date && x.type === t; })[0]; return r || { app: 0, bank: 0, ok: true }; };
+const i = pick('INC'), e = pick('EXP');
+const has = c.all.some(function (x) { return x.date === date; });
+if (!has) return { none: true };
+return { inc: i, exp: e, ok: i.ok && e.ok };
+}
+function bkDeposits() {
+const lines = bkLines(), meta = bkLatestMeta();
+if (!lines.length || !meta) return null;
+const c = bkCompute();
+const bal = meta.balDate || c.covEnd;
+let signed = 0, cash = 0, intr = 0, chg = 0, oCr = 0, oDr = 0, ign = 0;
+lines.forEach(function (l) {
+if (l.date > bal) return;
+signed += bkIsCredit(l.type) ? l.amount : -l.amount;
+if (l.type === 'CASH') cash += l.amount; else if (l.type === 'INTEREST') intr += l.amount; else if (l.type === 'CHARGE') chg += l.amount;
+else if (l.type === 'OTHER_CR') oCr += l.amount; else if (l.type === 'OTHER_DR') oDr += l.amount;
+if (l.decision === 'Ignore') ign += bkIsCredit(l.type) ? l.amount : -l.amount;
+});
+const opening = bkR2(meta.closing - signed);
+const app = bkAppUpi();
+let aInc = 0, aExp = 0;
+Object.keys(app.inc).forEach(function (d) { if (d >= c.covStart && d <= bal) aInc += bkSum(app.inc[d]); });
+Object.keys(app.exp).forEach(function (d) { if (d >= c.covStart && d <= bal) aExp += bkSum(app.exp[d]); });
+const expected = bkR2(opening + cash + intr - chg + oCr - oDr + aInc - aExp + ign);
+const rows = lines.filter(function (l) { return l.type === 'CASH' || l.type === 'INTEREST' || l.type === 'CHARGE'; }).map(function (l, i) { return Object.assign({ i: i }, l); })
+.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : a.i - b.i; });
+return { meta: meta, balDate: bal, opening: opening, cash: cash, intr: intr, chg: chg, oCr: oCr, oDr: oDr, aInc: aInc, aExp: aExp, ign: ign, expected: expected, diff: bkR2(meta.closing - expected), rows: rows, cov: c };
+}
+function bkCard(inner, extra) { return '<div style="background:#fff;border:1px solid #e7dcc6;border-radius:14px;padding:12px;margin-bottom:10px;' + (extra || '') + '">' + inner + '</div>'; }
+function bkBtn(action, text, primary, attrs) { return '<button type="button" data-action="' + action + '" ' + (attrs || '') + ' style="width:100%;min-height:46px;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;margin-bottom:8px;padding:8px 12px;text-align:left;' + (primary ? 'background:#4a0e17;color:#fff;border:1px solid #4a0e17;' : 'background:#fff;color:#4a0e17;border:1px solid #d4af37;') + '">' + text + '</button>'; }
+function bkRow(label, val, bold, color) { return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0;' + (bold ? 'font-weight:800;' : '') + (color ? 'color:' + color + ';' : '') + '"><span>' + escapeHtml(label) + '</span><span style="white-space:nowrap">' + escapeHtml(val) + '</span></div>'; }
+function bkTitleFor(view) {
+return view === 'deposits' ? bt('Bank Deposits', 'வங்கி வைப்புகள்') : view === 'cross' ? bt('Cross check bank data', 'வங்கி தரவு சரிபார்ப்பு') : view === 'preview' ? bt('Check statement', 'Statement சரிபார்ப்பு') : bt('Bank Validation', 'வங்கி சரிபார்ப்பு');
+}
+function renderBankModal() {
+const b = document.getElementById('bankModalBody');
+if (!b) return;
+const st = state.bank;
+const t = document.getElementById('bankModalTitle');
+if (t) t.textContent = bkTitleFor(st.view);
+let h = '';
+if (st.err) h += tallyErr(st.err);
+if (st.msg) h += '<div style="background:#ecfdf3;border:1px solid #6ce9a6;color:#067647;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;margin-bottom:12px">' + escapeHtml(st.msg) + '</div>';
+if (st.busy) h += '<div style="text-align:center;padding:16px;font-size:13px;font-weight:800;color:#4a0e17">' + escapeHtml(bt('Please wait…', 'காத்திருக்கவும்…')) + '</div>';
+if (st.view === 'preview' && st.preview) h += bkPreviewHtml();
+else if (st.view === 'deposits') h += bkDepositsHtml();
+else if (st.view === 'cross') h += bkCrossHtml();
+else h += bkHomeHtml();
+b.innerHTML = h;
+}
+function bkHomeHtml() {
+const m = bkLatestMeta();
+let info;
+if (m) {
+info = bkRow(bt('Last updated', 'கடைசியாகப் பதிவேற்றியது'), bkStampToShort(m.at), true) +
+(m.by ? bkRow(bt('Uploaded by', 'பதிவேற்றியவர்'), m.by) : '') +
+bkRow(bt('Statement up to', 'Statement தேதி வரை'), formatDisplayDate(m.to || m.balDate)) +
+bkRow(bt('Bank balance', 'வங்கி இருப்பு'), formatINR(m.closing), true) +
+(m.effective != null ? bkRow(bt('Effective balance (used in Tally)', 'பயன்படுத்தக்கூடிய இருப்பு (Tallyயில் பயன்படும்)'), formatINR(m.effective), true) : '');
+} else info = '<div style="font-size:12px;font-weight:700;color:#7a5c1e">' + escapeHtml(bt('No statement uploaded yet.', 'இன்னும் Statement பதிவேற்றப்படவில்லை.')) + '</div>';
+return bkCard(info, 'background:#fdf6e2;border-color:#d4af37;') +
+bkBtn('bank-pick', '1. ' + escapeHtml(bt('Upload Bank Statement (PDF)', 'வங்கி Statement பதிவேற்று (PDF)')), true) +
+bkBtn('bank-view', '2. ' + escapeHtml(bt('Bank Deposits', 'வங்கி வைப்புகள்')), false, 'data-view="deposits"') +
+bkBtn('bank-view', '3. ' + escapeHtml(bt('Cross check bank data', 'வங்கி தரவு சரிபார்ப்பு')), false, 'data-view="cross"');
+}
+function bkPreviewHtml() {
+const p = state.bank.preview, r = p.parsed, k = r.checks;
+const sc = r.lines.reduce(function (o, l) { o[l.type] = (o[l.type] || 0) + 1; return o; }, {});
+let h = bkCard(
+bkRow(bt('File', 'கோப்பு'), p.fileName) +
+bkRow(bt('Period', 'காலம்'), formatDisplayDate(r.meta.from) + ' → ' + formatDisplayDate(r.meta.to)) +
+bkRow(bt('Lines read', 'படித்த வரிகள்'), String(r.lines.length)) +
+bkRow(bt('New lines to save', 'புதிதாகச் சேர்க்கப்படும் வரிகள்'), String(p.newCount), true) +
+bkRow(bt('Bank balance (last line)', 'வங்கி இருப்பு (கடைசி வரி)'), formatINR(r.meta.closing), true) +
+(r.meta.effective != null ? bkRow(bt('Effective available balance', 'பயன்படுத்தக்கூடிய இருப்பு'), formatINR(r.meta.effective)) : '') +
+bkRow(bt('UPI credits / debits', 'UPI வரவு / செலவு வரிகள்'), (sc.UPI_CR || 0) + ' / ' + (sc.UPI_DR || 0)) +
+bkRow(bt('Cash deposits, interest, charges', 'ரொக்க வைப்பு, வட்டி, கட்டணம்'), (sc.CASH || 0) + ', ' + (sc.INTEREST || 0) + ', ' + (sc.CHARGE || 0)));
+if (p.warn.length) h += '<div style="background:#fef3f2;border:1px solid #fda29b;color:#b42318;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;margin-bottom:12px">' + p.warn.map(escapeHtml).join('<br>') + '</div>';
+else h += (p.newCount ? '' : '<div style="background:#fdf6e2;border:1px solid #d4af37;color:#4a0e17;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;margin-bottom:12px">' + escapeHtml(bt('Nothing new - all lines of this statement are already saved.', 'புதிதாக எதுவும் இல்லை - இந்த Statementன் அனைத்து வரிகளும் ஏற்கனவே சேமிக்கப்பட்டுள்ளன.')) + '</div>') + '<div style="background:#ecfdf3;border:1px solid #6ce9a6;color:#067647;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;margin-bottom:12px">' + escapeHtml(bt('Totals and balances all match the statement.', 'கூட்டுத் தொகைகளும் இருப்புகளும் Statementடன் சரியாகப் பொருந்துகின்றன.')) + '</div>';
+h += '<div style="display:flex;gap:8px">' + tallyBtn('bank-cancel', bt('Cancel', 'ரத்து'), false) + (p.newCount ? tallyBtn('bank-save', p.warn.length ? bt('Save anyway', 'இருந்தாலும் சேமி') : bt('Save', 'சேமி'), true) : '') + '</div>';
+return h;
+}
+function bkDepositsHtml() {
+const d = bkDeposits();
+let h = '<div style="margin-bottom:8px"><button type="button" data-action="bank-view" data-view="home" style="background:none;border:none;color:#4a0e17;font-weight:800;font-size:12px;cursor:pointer;padding:4px 0">← ' + escapeHtml(bt('Back', 'பின்செல்')) + '</button></div>';
+if (!d) return h + bkCard(escapeHtml(bt('Upload a bank statement first.', 'முதலில் வங்கி Statement பதிவேற்றவும்.')));
+h += bkCard(
+bkRow(bt('Opening balance', 'தொடக்க இருப்பு'), formatINR(d.opening)) +
+bkRow(bt('+ Cash deposits', '+ ரொக்க வைப்புகள்'), formatINR(d.cash)) +
+bkRow(bt('+ Interest', '+ வட்டி'), formatINR(d.intr)) +
+bkRow(bt('− Bank charges', '− வங்கிக் கட்டணங்கள்'), formatINR(d.chg)) +
+bkRow(bt('+ UPI income (app)', '+ UPI வரவு (செயலி)'), formatINR(d.aInc)) +
+bkRow(bt('− UPI expense (app)', '− UPI செலவு (செயலி)'), formatINR(d.aExp)) +
+(d.ign ? bkRow(bt('± Own transfers counted', '± சொந்த பரிமாற்றங்கள்'), formatINR(d.ign)) : '') +
+(d.oCr || d.oDr ? bkRow(bt('± Other bank entries', '± பிற வங்கி பதிவுகள்'), formatINR(d.oCr - d.oDr)) : '') +
+bkRow(bt('Bank should have', 'வங்கியில் இருக்க வேண்டியது'), formatINR(d.expected), true) +
+bkRow(bt('Balance as per statement', 'Statement படி இருப்பு'), formatINR(d.meta.closing), true) +
+bkRow(bt('Difference', 'வித்தியாசம்'), formatINR(d.diff), true, Math.abs(d.diff) < 0.5 ? '#067647' : '#b42318') +
+(d.meta.effective != null && Math.abs(d.meta.effective - d.meta.closing) > 0.5 ? bkRow(bt('Effective available balance', 'பயன்படுத்தக்கூடிய இருப்பு'), formatINR(d.meta.effective)) : ''), 'background:#fdf6e2;border-color:#d4af37;');
+h += '<div style="margin-bottom:10px">' + tallyBtn('bank-pdf-dep', '⬇ ' + bt('Download PDF', 'PDF பதிவிறக்கு'), true) + '</div>';
+if (!d.rows.length) return h + bkCard(escapeHtml(bt('No deposits, interest or charges found.', 'வைப்பு, வட்டி, கட்டணம் எதுவும் இல்லை.')));
+h += '<div style="background:#fff;border:1px solid #e7dcc6;border-radius:14px;overflow:hidden">' + d.rows.map(function (l) {
+const cr = bkIsCredit(l.type);
+return '<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid #f0e6d2;font-size:12px"><div><div style="font-weight:800">' + escapeHtml(formatDisplayDate(l.date)) + '</div><div style="color:#7a5c1e">' + escapeHtml(state.lang === 'ta' ? BK_TYPE_TA[l.type] : BK_TYPE_EN[l.type]) + '</div></div>' +
+'<div style="text-align:right"><div style="font-weight:800;color:' + (cr ? '#067647' : '#b42318') + '">' + escapeHtml((cr ? '' : '-') + formatINR(l.amount)) + '</div><div style="color:#7a5c1e">' + escapeHtml(bt('Balance', 'இருப்பு') + ' ' + formatINR(l.balance)) + '</div></div></div>';
+}).join('') + '</div>';
+return h;
+}
+function bkLineLabel(l) {
+const nm = state.bankNames[l.key];
+return formatINR(l.amount) + ' · ' + bt('Ref', 'Ref') + ' …' + String(l.ref || '').slice(-5) + (nm ? ' · ' + nm : '');
+}
+function bkCrossHtml() {
+let h = '<div style="margin-bottom:8px"><button type="button" data-action="bank-view" data-view="home" style="background:none;border:none;color:#4a0e17;font-weight:800;font-size:12px;cursor:pointer;padding:4px 0">← ' + escapeHtml(bt('Back', 'பின்செல்')) + '</button></div>';
+const c = bkCompute();
+if (!c) return h + bkCard(escapeHtml(bt('Upload a bank statement first.', 'முதலில் வங்கி Statement பதிவேற்றவும்.')));
+const T = c.totals;
+h += bkCard(
+bkRow(bt('Dates checked', 'சரிபார்த்த தேதிகள்'), formatDisplayDate(c.covStart) + ' → ' + formatDisplayDate(c.covEnd)) +
+bkRow(bt('Days matched / with mismatch', 'பொருந்திய / பொருந்தாத நாட்கள்'), c.matchedDays + ' / ' + (c.days - c.matchedDays), true, c.days - c.matchedDays ? '#b42318' : '#067647') +
+bkRow(bt('UPI income: app / bank', 'UPI வரவு: செயலி / வங்கி'), formatINR(T.appInc) + ' / ' + formatINR(T.bankCr)) +
+bkRow(bt('UPI expense: app / bank', 'UPI செலவு: செயலி / வங்கி'), formatINR(T.appExp) + ' / ' + formatINR(T.bankDr)) +
+(c.noBankDays ? '<div style="font-size:11px;color:#7a5c1e;margin-top:4px">' + escapeHtml(bt('Some app UPI entries fall before the first statement date - no bank data for them.', 'சில UPI பதிவுகள் Statement தொடக்கத்திற்கு முந்தையவை - வங்கி தரவு இல்லை.')) + '</div>' : '') +
+'<div style="font-size:11px;color:#7a5c1e;margin-top:4px">' + escapeHtml(bt('Checked up to the latest uploaded statement.', 'கடைசியாகப் பதிவேற்றிய Statement வரை சரிபார்க்கப்பட்டது.')) + '</div>', 'background:#fdf6e2;border-color:#d4af37;');
+const showAll = !!state.bank.crossAll;
+const rowsShown = showAll ? c.all : c.mism;
+h += '<div style="display:flex;gap:8px;margin-bottom:10px">' + tallyBtn('bank-filter-mism', bt('Mismatched', 'பொருந்தாதவை') + ' (' + c.mism.length + ')', !showAll) + tallyBtn('bank-filter-all', bt('All dates', 'அனைத்து தேதிகள்') + ' (' + c.all.length + ')', showAll) + '</div>';
+if (!rowsShown.length) return h + bkCard('<div style="font-size:13px;font-weight:800;color:#067647">' + escapeHtml(bt('All dates match.', 'அனைத்து தேதிகளும் பொருந்துகின்றன.')) + '</div>') + bkIgnoredHtml();
+h += '<div style="margin-bottom:10px">' + tallyBtn('bank-pdf-cross', '⬇ ' + bt('Download PDF', 'PDF பதிவிறக்கு'), true) + '</div>';
+rowsShown.forEach(function (m) {
+let x = '<div style="font-weight:800;font-size:13px;color:' + (m.ok ? '#067647' : '#4a0e17') + ';margin-bottom:4px">' + (m.ok ? '✓ ' : '') + escapeHtml(formatDisplayDate(m.date)) + ' · ' + escapeHtml(m.type === 'INC' ? bt('UPI income', 'UPI வரவு') : bt('UPI expense', 'UPI செலவு')) + '</div>' +
+bkRow(bt('App', 'செயலி'), formatINR(m.app)) + bkRow(bt('Bank', 'வங்கி'), formatINR(m.bank)) + (m.ok ? '' : bkRow(bt('Difference (bank − app)', 'வித்தியாசம் (வங்கி − செயலி)'), formatINR(m.diff), true, '#b42318'));
+if (m.appOnly.length) x += '<div style="font-size:11px;color:#7a5c1e;margin-top:4px">' + escapeHtml(bt('In app, not in bank: ', 'செயலியில் உள்ளது, வங்கியில் இல்லை: ') + m.appOnly.map(function (a) { return formatINR(a.amt) + (a.rc ? ' (' + a.rc + ')' : ''); }).join(', ')) + '</div>';
+m.unmatched.forEach(function (l) {
+x += '<div style="margin-top:6px;padding:7px;border:1px dashed #d4af37;border-radius:10px;font-size:12px"><div style="font-weight:700;margin-bottom:5px">' + escapeHtml(bt('In bank, not in app: ', 'வங்கியில் உள்ளது, செயலியில் இல்லை: ') + bkLineLabel(l)) + '</div>' +
+'<div style="display:flex;gap:6px"><button type="button" data-action="bank-decide" data-key="' + escapeHtml(l.key) + '" data-dec="Count" style="flex:1;height:34px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;background:#4a0e17;color:#fff;border:1px solid #4a0e17">' + escapeHtml(bt('Count', 'கணக்கில் சேர்')) + '</button>' +
+'<button type="button" data-action="bank-decide" data-key="' + escapeHtml(l.key) + '" data-dec="Ignore" style="flex:1;height:34px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;background:#fff;color:#4a0e17;border:1px solid #d4af37">' + escapeHtml(bt('Ignore (own transfer)', 'தவிர்க்கவும் (சொந்த பரிமாற்றம்)')) + '</button></div></div>';
+});
+h += bkCard(x);
+});
+return h + bkIgnoredHtml();
+}
+function bkIgnoredHtml() {
+const ig = bkLines().filter(function (l) { return l.decision === 'Ignore'; }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+if (!ig.length) return '';
+return '<div style="font-size:12px;font-weight:800;color:#4a0e17;margin:14px 0 6px">' + escapeHtml(bt('Ignored (own transfers)', 'தவிர்த்தவை (சொந்த பரிமாற்றங்கள்)')) + '</div>' + bkCard(ig.map(function (l) {
+return '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;padding:4px 0"><span>' + escapeHtml(formatDisplayDate(l.date) + ' · ' + (l.type === 'UPI_CR' ? bt('Credit', 'வரவு') : bt('Debit', 'செலவு')) + ' · ' + bkLineLabel(l)) + '</span><button type="button" data-action="bank-decide" data-key="' + escapeHtml(l.key) + '" data-dec="Count" style="font-size:11px;font-weight:800;color:#4a0e17;background:none;border:none;text-decoration:underline;cursor:pointer;white-space:nowrap">' + escapeHtml(bt('Undo', 'மீட்டெடு')) + '</button></div>';
+}).join(''));
+}
+function bkOpen() {
+if (!isAdminOrTreasurer()) return;
+closeOverlay('navDrawer');
+state.bank = { view: 'home', preview: null, busy: false, err: '', msg: '' };
+renderBankModal();
+openOverlay('bankModal');
+syncFromSheet(true, true).then(function () { const m = document.getElementById('bankModal'); if (m && m.classList.contains('open') && !state.bank.busy && state.bank.view !== 'preview') renderBankModal(); });
+}
+/* ---- PDF reading ---- */
+const BK_PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+const BK_PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+function bkLoadPdfJs() {
+return loadPdfScriptOnce(BK_PDFJS, function () { return Boolean(window.pdfjsLib); }).then(function () {
+if (window.pdfjsLib.GlobalWorkerOptions.workerSrc) return;
+return fetch(BK_PDFJS_WORKER).then(function (r) { if (!r.ok) throw new Error('w'); return r.text(); }).then(function (t) {
+window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([t], { type: 'text/javascript' }));
+}).catch(function () { window.pdfjsLib.GlobalWorkerOptions.workerSrc = BK_PDFJS_WORKER; });
+});
+}
+function bkReadFile(file) {
+return new Promise(function (res, rej) { const fr = new FileReader(); fr.onload = function () { res(new Uint8Array(fr.result)); }; fr.onerror = function () { rej(new Error('read')); }; fr.readAsArrayBuffer(file); });
+}
+function bkOpenDoc(data, pw) {
+return window.pdfjsLib.getDocument({ data: data.slice(0), password: pw || undefined }).promise.catch(function (err) {
+if (err && err.name === 'PasswordException') {
+const p = window.prompt(bt('This PDF is password protected. Enter the password:', 'இந்த PDF கடவுச்சொல் பாதுகாப்பு உடையது. கடவுச்சொல்லை உள்ளிடவும்:'));
+if (p == null || p === '') throw new Error('nopw');
+return bkOpenDoc(data, p);
+}
+throw err;
+});
+}
+function bkExtractItems(doc) {
+const items = [];
+let chain = Promise.resolve();
+for (let n = 1; n <= doc.numPages; n++) {
+(function (pn) {
+chain = chain.then(function () { return doc.getPage(pn); }).then(function (pg) { return pg.getTextContent(); }).then(function (tc) {
+tc.items.forEach(function (it) { if (it && typeof it.str === 'string' && it.transform) items.push({ s: it.str, x: it.transform[4], y: it.transform[5], p: pn }); });
+});
+})(n);
+}
+return chain.then(function () { return items; });
+}
+function bkHandleFile(file) {
+if (!file) return;
+const st = state.bank;
+st.busy = true; st.err = ''; st.msg = ''; renderBankModal();
+bkLoadPdfJs().then(function () { return bkReadFile(file); }).then(function (data) { return bkOpenDoc(data); }).then(bkExtractItems).then(function (items) {
+const r = bkParseStatement(items);
+st.busy = false;
+if (!r.lines.length) { st.err = bt('No transactions could be read from this PDF. Please upload the bank account statement PDF.', 'இந்த PDFல் பரிவர்த்தனைகளைப் படிக்க இயலவில்லை. வங்கி கணக்கு Statement PDF-ஐ பதிவேற்றவும்.'); st.view = 'home'; renderBankModal(); return; }
+const have = {}; bkLines().forEach(function (l) { have[l.key] = true; });
+const warn = [];
+if (r.checks.unread) warn.push(bt(r.checks.unread + ' line(s) could not be read.', r.checks.unread + ' வரி(கள்) படிக்க இயலவில்லை.'));
+if (r.checks.totalsOk === false) warn.push(bt('Statement totals do not match the lines read.', 'Statement கூட்டுத் தொகை படித்த வரிகளுடன் பொருந்தவில்லை.'));
+if (r.checks.breaks) warn.push(bt(r.checks.breaks + ' balance step(s) do not add up.', r.checks.breaks + ' இடங்களில் இருப்பு கணக்கு பொருந்தவில்லை.'));
+st.preview = { fileName: file.name, parsed: r, newCount: r.lines.filter(function (l) { return !have[l.key]; }).length, warn: warn };
+st.view = 'preview';
+renderBankModal();
+}).catch(function (err) {
+st.busy = false; st.view = 'home';
+st.err = (err && err.message === 'nopw') ? bt('Password is required to read this PDF.', 'இந்த PDF-ஐப் படிக்க கடவுச்சொல் தேவை.') : bt('Could not read this PDF. Check the internet connection and try again.', 'இந்த PDF-ஐப் படிக்க இயலவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.');
+renderBankModal();
+});
+}
+function bkPickFile() {
+const inp = document.createElement('input');
+inp.type = 'file'; inp.accept = 'application/pdf,.pdf';
+inp.style.cssText = 'position:fixed;left:-9999px;opacity:0';
+inp.addEventListener('change', function () { const f = inp.files && inp.files[0]; if (inp.parentNode) inp.parentNode.removeChild(inp); bkHandleFile(f); });
+document.body.appendChild(inp);
+inp.click();
+}
+function bkSave() {
+const st = state.bank, p = st.preview;
+if (!p || st.busy) return;
+const r = p.parsed;
+r.lines.forEach(function (l) { if (l.name) state.bankNames[l.key] = l.name; });
+const data = {
+Lines: r.lines.map(function (l) { return { LineKey: l.key, Date: l.date, Type: l.type, Amount: l.amount, Balance: l.balance, Ref: l.ref }; }),
+Meta: { FromDate: r.meta.from, ToDate: r.meta.to, ClosingBalance: r.meta.closing, BalanceDate: r.meta.balDate, EffectiveBalance: r.meta.effective == null ? '' : r.meta.effective, LinesRead: r.lines.length }
+};
+st.busy = true; st.err = ''; renderBankModal();
+postToSheet('saveBankUpload', data, null, {}).then(function () {
+st.busy = false; st.preview = null; st.view = 'home'; st.msg = bt('Statement saved.', 'Statement சேமிக்கப்பட்டது.');
+renderBankModal();
+}).catch(function (err) {
+st.busy = false; st.view = 'preview';
+st.err = bt('Could not save. Deploy the latest Apps Script and try again.', 'சேமிக்க இயலவில்லை. சமீபத்திய Apps Script-ஐ Deploy செய்து மீண்டும் முயற்சிக்கவும்.');
+renderBankModal();
+});
+}
+function bkDecide(key, dec) {
+const st = state.bank; if (st.busy) return;
+postToSheet('setBankDecision', { LineKey: key, Decision: dec }, null, {}).then(function () { renderBankModal(); }).catch(function () { st.err = bt('Could not save. Please try again.', 'சேமிக்க இயலவில்லை. மீண்டும் முயற்சிக்கவும்.'); renderBankModal(); });
+renderBankModal();
+}
+function bkMoney(n) { return formatINR(n); }
+function bkPdf(payload, base) {
+const htmlDoc = buildTamilReportDocumentHtml(payload);
+generateReportPdfFile(htmlDoc, base + '_' + getTodayISO() + '.pdf', 'share').catch(function () { legacyPrintReport(htmlDoc); });
+}
+function bkPdfDeposits() {
+const d = bkDeposits(); if (!d) return;
+const rows = d.rows.map(function (l, i) { const cr = bkIsCredit(l.type); return [String(i + 1), formatDisplayDate(l.date), BK_TYPE_TA[l.type], (cr ? '' : '-') + bkMoney(l.amount).replace(/^-/, ''), bkMoney(l.balance)]; });
+bkPdf({
+title: 'வங்கி வைப்புகள்',
+subtitle: 'Statement தேதி வரை: ' + formatDisplayDate(d.meta.to || d.balDate) + ' | பதிவேற்றியது: ' + bkStampToShort(d.meta.at),
+headers: ['எண்', 'தேதி', 'வகை', 'தொகை (₹)', 'Statement இருப்பு (₹)'],
+rows: rows,
+summaryRows: [
+'தொடக்க இருப்பு: ' + bkMoney(d.opening) + '  |  ரொக்க வைப்புகள்: ' + bkMoney(d.cash) + '  |  வட்டி: ' + bkMoney(d.intr) + '  |  வங்கிக் கட்டணம்: ' + bkMoney(d.chg),
+'UPI வரவு (செயலி): ' + bkMoney(d.aInc) + '  |  UPI செலவு (செயலி): ' + bkMoney(d.aExp) + (d.ign ? '  |  சொந்த பரிமாற்றங்கள்: ' + bkMoney(d.ign) : ''),
+'வங்கியில் இருக்க வேண்டியது: ' + bkMoney(d.expected) + '  |  Statement படி இருப்பு: ' + bkMoney(d.meta.closing) + '  |  வித்தியாசம்: ' + bkMoney(d.diff)
+],
+fileBase: 'Ulagamman_2027_Bank_Deposits'
+}, 'Ulagamman_2027_Bank_Deposits');
+}
+function bkPdfCross() {
+const c = bkCompute(); if (!c) return;
+const shown = state.bank.crossAll ? c.all : c.mism;
+if (!shown.length) return;
+const meta = bkLatestMeta();
+const rows = shown.map(function (m, i) {
+const un = m.unmatched.map(function (l) { return bkMoney(l.amount).replace('₹ ', ''); }).join(', ');
+const ao = m.appOnly.map(function (a) { return bkMoney(a.amt).replace('₹ ', ''); }).join(', ');
+return [String(i + 1), formatDisplayDate(m.date), m.type === 'INC' ? 'UPI வரவு' : 'UPI செலவு', bkMoney(m.app), bkMoney(m.bank), bkMoney(m.diff), m.ok ? 'பொருந்துகிறது' : (un ? 'வங்கியில் மட்டும்: ' + un : '') + (un && ao ? ' | ' : '') + (ao ? 'செயலியில் மட்டும்: ' + ao : '')];
+});
+const T = c.totals;
+bkPdf({
+title: state.bank.crossAll ? 'வங்கி தரவு சரிபார்ப்பு - அனைத்து தேதிகள்' : 'வங்கி தரவு சரிபார்ப்பு - பொருந்தாத தேதிகள்',
+subtitle: 'Statement தேதி வரை: ' + formatDisplayDate(meta.to || c.covEnd) + ' | பதிவேற்றியது: ' + bkStampToShort(meta.at),
+headers: ['எண்', 'தேதி', 'வகை', 'செயலி (₹)', 'வங்கி (₹)', 'வித்தியாசம் (₹)', 'பொருந்தாத தொகைகள்'],
+rows: rows,
+summaryRows: [
+'சரிபார்த்த நாட்கள்: ' + c.days + '  |  பொருந்தியவை: ' + c.matchedDays + '  |  பொருந்தாதவை: ' + (c.days - c.matchedDays),
+'UPI வரவு - செயலி: ' + bkMoney(T.appInc) + '  |  வங்கி: ' + bkMoney(T.bankCr) + '  |  UPI செலவு - செயலி: ' + bkMoney(T.appExp) + '  |  வங்கி: ' + bkMoney(T.bankDr)
+].concat(bkLines().filter(function (l) { return l.decision === 'Ignore'; }).length ? ['சொந்த பரிமாற்றமாகத் தவிர்த்த வரிகள்: ' + bkLines().filter(function (l) { return l.decision === 'Ignore'; }).length] : []),
+fileBase: 'Ulagamman_2027_Bank_CrossCheck'
+}, 'Ulagamman_2027_Bank_CrossCheck');
+}
+function handleBankAction(action, el) {
+const st = state.bank;
+if (action === 'bank-pick') { st.err = ''; st.msg = ''; bkPickFile(); return; }
+if (action === 'bank-view') { st.view = el.getAttribute('data-view') || 'home'; st.err = ''; st.msg = ''; renderBankModal(); return; }
+if (action === 'bank-cancel') { st.preview = null; st.view = 'home'; st.err = ''; renderBankModal(); return; }
+if (action === 'bank-save') { bkSave(); return; }
+if (action === 'bank-decide') { bkDecide(el.getAttribute('data-key'), el.getAttribute('data-dec')); return; }
+if (action === 'bank-filter-mism' || action === 'bank-filter-all') { st.crossAll = action === 'bank-filter-all'; renderBankModal(); return; }
+if (action === 'bank-pdf-dep') { bkPdfDeposits(); return; }
+if (action === 'bank-pdf-cross') { bkPdfCross(); return; }
+}
 /* ---------- Today's Summary (Admin / Treasurer / Secretary) ---------- */
 const TD_SERIES_ORDER = ['E', 'F', 'D', 'C', 'B', 'A', 'Z'];
 const TD_DENOMS = [500, 200, 100, 50, 20, 10];
@@ -5726,6 +6274,8 @@ const exps = getExpenseList().filter(function (e) { return e.Date === sel; });
 const cat = {};
 exps.forEach(function (e) { const k = e.Category || '—'; if (!cat[k]) cat[k] = { n: 0, a: 0 }; cat[k].n++; cat[k].a += Number(e.Amount) || 0; });
 const totalExp = exps.reduce(function (sum, e) { return sum + (Number(e.Amount) || 0); }, 0);
+const expSplit = { Cash: { n: 0, a: 0 }, UPI: { n: 0, a: 0 } };
+exps.forEach(function (e) { const k = e.PaymentMode === 'UPI' ? 'UPI' : 'Cash'; expSplit[k].n++; expSplit[k].a += Number(e.Amount) || 0; });
 const ser = {};
 inc.forEach(function (r) {
 const m = /^([A-Z]+)[\s-]*0*(\d+)$/.exec(String(r.ReceiptNo || '').trim().toUpperCase());
@@ -5748,7 +6298,7 @@ const notes = TD_DENOMS.map(function (d) { const c = tallyNum(dn[d]); return { d
 const coins = tallyNum(dn.coins);
 const counted = notes.reduce(function (sum, x) { return sum + x.v; }, 0) + coins;
 const entered = TD_DENOMS.some(function (d) { return tallyHasVal(dn[d]); }) || tallyHasVal(dn.coins);
-return { sel: sel, isToday: isToday, mode: mode, cnt: cnt, totalInc: totalInc, dueNew: dueNew, dueCollAmt: dueCollAmt, dueCollN: dueColl.length, cat: cat, totalExp: totalExp, net: totalInc - totalExp, ser: ser, keys: keys, nInc: inc.length, notes: notes, coins: coins, counted: counted, entered: entered };
+return { sel: sel, isToday: isToday, mode: mode, cnt: cnt, totalInc: totalInc, dueNew: dueNew, dueCollAmt: dueCollAmt, dueCollN: dueColl.length, cat: cat, expSplit: expSplit, totalExp: totalExp, net: totalInc - totalExp, ser: ser, keys: keys, nInc: inc.length, notes: notes, coins: coins, counted: counted, entered: entered };
 }
 function todaySheetHtml(c) {
 const parts = c.sel.split('-');
@@ -5780,13 +6330,20 @@ const cn = Object.keys(c.cat);
 if (!cn.length) h += L('—', '', 12);
 cn.forEach(function (k) { h += L(escapeHtml(k) + ' (' + c.cat[k].n + ')', tdFmtMoney(c.cat[k].a)); });
 h += tot('மொத்த செலவு', tdFmtMoney(c.totalExp), 15);
+if (c.totalExp > 0) h += L('Cash (' + c.expSplit.Cash.n + ')', tdFmtMoney(c.expSplit.Cash.a), 12) + L('UPI (' + c.expSplit.UPI.n + ')', tdFmtMoney(c.expSplit.UPI.a), 12);
 h += '<div style="display:flex;justify-content:space-between;gap:8px;font-size:18px;padding:9px 0;border-top:1px solid #111;border-bottom:1px solid #111;margin-top:12px"><span>' + (c.isToday ? 'இன்றைய மீதி' : 'நாளின் மீதி') + '</span><span style="white-space:nowrap">' + tdFmtMoney(c.net) + '</span></div>';
 if (c.isToday && c.entered) {
 h += sec('கையிருப்பு பணம் - மதிப்பு வாரியாக');
 c.notes.forEach(function (x) { if (x.c > 0) h += '<div style="display:grid;grid-template-columns:62px 22px 44px 18px 1fr;font-size:13px;line-height:1.9;text-align:left"><span>₹ ' + x.d + '</span><span style="text-align:center">×</span><span>' + x.c + '</span><span style="text-align:center">=</span><span style="text-align:right">' + tdFmtMoney(x.v) + '</span></div>'; });
 if (c.coins > 0) h += L('நாணயங்கள்', tdFmtMoney(c.coins));
 h += tot('எண்ணிய மொத்த பணம்', tdFmtMoney(c.counted), 14);
-h += '<div style="font-size:13px;text-align:center;border:1px solid #b42318;color:#b42318;padding:7px 8px;margin-top:8px;line-height:1.6">UPI வரவு மற்றும் செலவுகளை Bank statementல் சரிபார்த்துக்கொள்ளவும்</div>';
+}
+if (!c.isToday || c.entered) {
+const vd = bkDayCheck(c.sel);
+if (vd.none) h += '<div style="font-size:13px;text-align:center;border:1px solid #667085;color:#344054;padding:7px 8px;margin-top:8px;line-height:1.6">இந்த நாளில் UPI வரவு அல்லது செலவு இல்லை</div>';
+else if (vd.missing) h += '<div style="font-size:13px;text-align:center;border:1px solid #b42318;background:#fef3f2;color:#b42318;padding:7px 8px;margin-top:8px;line-height:1.6;font-weight:700">இந்தத் தேதிக்கு Bank statement பதிவேற்றப்படவில்லை - UPI வரவு மற்றும் செலவு சரிபார்க்கப்படவில்லை</div>';
+else if (vd.ok) h += '<div style="font-size:13px;text-align:center;border:1px solid #067647;background:#ecfdf3;color:#067647;padding:7px 8px;margin-top:8px;line-height:1.6;font-weight:700">UPI வரவு மற்றும் செலவு Bank statementடன் சரியாகப் பொருந்துகிறது ✓</div>';
+else h += '<div style="font-size:13px;text-align:center;border:1px solid #b42318;background:#fef3f2;color:#b42318;padding:7px 8px;margin-top:8px;line-height:1.6;font-weight:700">UPI வரவு மற்றும் செலவு Bank statementடன் பொருந்தவில்லை' + (vd.inc.ok ? '' : '<br>வரவு: செயலி ' + tdFmtMoney(vd.inc.app) + ' | வங்கி ' + tdFmtMoney(vd.inc.bank)) + (vd.exp.ok ? '' : '<br>செலவு: செயலி ' + tdFmtMoney(vd.exp.app) + ' | வங்கி ' + tdFmtMoney(vd.exp.bank)) + '</div>';
 }
 h += '<div style="font-size:10.5px;color:#444;margin-top:12px">இந்தப் பதிவைப் பதிவிறக்கியவர்: ' + escapeHtml(who) + (roleTxt ? ' (' + roleTxt + ')' : '') + '<br>' + escapeHtml(when) + '</div></div>';
 return h;
@@ -5856,23 +6413,99 @@ const m = document.getElementById('todayModal');
 if (m && m.classList.contains('open')) { if (state.today.step === 'sheet') { renderTodaySheetOnly(); } else { todayReadInputs(); todayLiveUpdate(); } }
 });
 }
+/* The picture is drawn straight onto a canvas (not through html2canvas), so Tamil text, lines and boxes never overlap or get cut. */
+function drawTodayCanvas(c, canvas) {
+const W = 480, PADX = 20;
+const F = TALLY_FONT;
+const dry = !canvas;
+const cv = canvas || document.createElement('canvas');
+let ctx = null;
+if (!dry) { ctx = cv.getContext('2d'); } else { ctx = document.createElement('canvas').getContext('2d'); }
+let y = 18;
+const font = function (sz, w) { ctx.font = (w || 400) + ' ' + sz + 'px ' + F; };
+const txt = function (t, x, yy, sz, w, color, align) { font(sz, w); ctx.fillStyle = color || '#111'; ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic'; if (!dry) ctx.fillText(t, x, yy); };
+const hline = function (yy, color, x1, x2) { if (dry) return; ctx.fillStyle = color; ctx.fillRect(x1 == null ? PADX : x1, yy, (x2 == null ? W - PADX : x2) - (x1 == null ? PADX : x1), 1); };
+const base = function (top, lh, sz) { return top + lh / 2 + sz * 0.36; };
+const center = function (t, sz, lh, w, color) { txt(t, W / 2, base(y, lh, sz), sz, w, color, 'center'); y += lh; };
+const wrap = function (t, maxW, sz, w) { font(sz, w); const words = String(t).split(' '); const out = []; let cur = ''; words.forEach(function (wd) { const tr2 = cur ? cur + ' ' + wd : wd; if (cur && ctx.measureText(tr2).width > maxW) { out.push(cur); cur = wd; } else cur = tr2; }); if (cur) out.push(cur); return out; };
+const row = function (l, r, sz, lh, w) { sz = sz || 13; lh = lh || sz * 1.9; font(sz, w); const rw = ctx.measureText(r || '').width; const lines = wrap(l, W - 2 * PADX - rw - 10, sz, w); lines.forEach(function (ln, i) { txt(ln, PADX, base(y, lh, sz), sz, w, '#111', 'left'); if (i === 0 && r) txt(r, W - PADX, base(y, lh, sz), sz, w, '#111', 'right'); y += lh; }); };
+const sec = function (t) { y += 8; hline(y, '#cccccc'); y += 1 + 5; txt(t, PADX, base(y, 17, 12), 12, 400, '#333', 'left'); y += 17; };
+const tot = function (l, r, sz) { y += 4; hline(y, '#111111'); y += 1; const lh = sz * 2.1; txt(l, PADX, base(y, lh, sz), sz, 400, '#111', 'left'); txt(r, W - PADX, base(y, lh, sz), sz, 400, '#111', 'right'); y += lh; hline(y, '#111111'); y += 1; };
+const box = function (lines, color, bg, bold) {
+const sz = 13, lh = sz * 1.7, padV = 9;
+const wrapped = [];
+lines.forEach(function (ln) { wrap(ln, W - 2 * PADX - 24, sz, bold ? 700 : 400).forEach(function (x) { wrapped.push(x); }); });
+y += 8; const h = wrapped.length * lh + 2 * padV;
+if (!dry) { if (bg) { ctx.fillStyle = bg; ctx.fillRect(PADX, y, W - 2 * PADX, h); } ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.strokeRect(PADX + 0.5, y + 0.5, W - 2 * PADX - 1, h - 1); }
+y += padV; wrapped.forEach(function (ln) { txt(ln, W / 2, base(y, lh, sz), sz, bold ? 700 : 400, color, 'center'); y += lh; }); y += padV;
+};
+const parts = c.sel.split('-');
+let wd = '';
+try { wd = new Intl.DateTimeFormat('ta-IN', { weekday: 'long', timeZone: 'Asia/Kolkata' }).format(new Date(c.sel + 'T12:00:00+05:30')); } catch (_) {}
+const dateStr = parts[2] + '-' + parts[1] + '-' + parts[0] + (wd ? ', ' + wd + '.' : '');
+const who = actorNameNow();
+const r0 = state.currentUser && String(state.currentUser.Role || '').toLowerCase();
+const roleTxt = r0 === 'admin' ? 'நிர்வாகி' : r0 === 'treasurer' ? 'பொருளாளர்' : r0 === 'secretary' ? 'செயலாளர்' : '';
+const when = getCurrentISTDisplayDateTime();
+const rc = function (k) { return ' (' + c.cnt[k] + ' இரசீது)'; };
+center('ஶ்ரீ குருப்பயோ நம:', 12, 20.4); center('ஶ்ரீ உலகம்மன் துணை', 12, 20.4);
+center(I18N.ta.templeTitle, 15, 24); center(I18N.ta.pdfFestival, 13, 21);
+y += 10; hline(y, '#111111'); y += 1 + 9; center(c.isToday ? 'இன்றைய வரவு செலவு' : 'நாளின் வரவு செலவு', 15, 26); y += 3; center(dateStr, 13, 21); y += 6;
+sec('வரவு'); row('Cash' + rc('Cash'), tdFmtMoney(c.mode['Cash'])); row('UPI' + rc('UPI'), tdFmtMoney(c.mode['UPI'])); row('Bank / Cheque' + rc('Bank/Cheque'), tdFmtMoney(c.mode['Bank/Cheque'])); row('பாக்கி வசூல் (' + c.dueCollN + ' இரசீது)', tdFmtMoney(c.dueCollAmt));
+tot('மொத்த வரவு', tdFmtMoney(c.totalInc), 15);
+sec('இரசீது தொடர் விவரம்');
+if (!c.keys.length) row('—', '', 12);
+c.keys.forEach(function (k) { const o = c.ser[k]; row(k + ' : ' + o.min + (o.min === o.max ? '' : ' – ' + o.max), o.n + ' இரசீது'); });
+if (c.keys.length) { y += 3; txt('மொத்தம் : ' + c.nInc + ' இரசீது (' + c.keys.length + ' தொடர்)', W - PADX, base(y, 20, 12), 12, 400, '#111', 'right'); y += 20; }
+sec('செலவு');
+const cn = Object.keys(c.cat);
+if (!cn.length) row('—', '', 12);
+cn.forEach(function (k) { row(k + ' (' + c.cat[k].n + ')', tdFmtMoney(c.cat[k].a)); });
+tot('மொத்த செலவு', tdFmtMoney(c.totalExp), 15);
+if (c.totalExp > 0) { row('Cash (' + c.expSplit.Cash.n + ')', tdFmtMoney(c.expSplit.Cash.a), 12); row('UPI (' + c.expSplit.UPI.n + ')', tdFmtMoney(c.expSplit.UPI.a), 12); }
+y += 12; hline(y, '#111111'); y += 1; y += 9; txt(c.isToday ? 'இன்றைய மீதி' : 'நாளின் மீதி', PADX, base(y, 27, 18), 18, 400, '#111', 'left'); txt(tdFmtMoney(c.net), W - PADX, base(y, 27, 18), 18, 400, '#111', 'right'); y += 27 + 9; hline(y, '#111111'); y += 1;
+if (c.isToday && c.entered) {
+sec('கையிருப்பு பணம் - மதிப்பு வாரியாக');
+c.notes.forEach(function (x) { if (x.c > 0) { const lh = 24.7; const b = base(y, lh, 13); txt('₹ ' + x.d, PADX, b, 13, 400, '#111', 'left'); txt('×', PADX + 62 + 11, b, 13, 400, '#111', 'center'); txt(String(x.c), PADX + 84, b, 13, 400, '#111', 'left'); txt('=', PADX + 128 + 9, b, 13, 400, '#111', 'center'); txt(tdFmtMoney(x.v), W - PADX, b, 13, 400, '#111', 'right'); y += lh; } });
+if (c.coins > 0) row('நாணயங்கள்', tdFmtMoney(c.coins));
+tot('எண்ணிய மொத்த பணம்', tdFmtMoney(c.counted), 14);
+}
+if (!c.isToday || c.entered) {
+const vd = bkDayCheck(c.sel);
+if (vd.none) box(['இந்த நாளில் UPI வரவு அல்லது செலவு இல்லை'], '#667085', null, false);
+else if (vd.missing) box(['இந்தத் தேதிக்கு Bank statement பதிவேற்றப்படவில்லை - UPI வரவு மற்றும் செலவு சரிபார்க்கப்படவில்லை'], '#b42318', '#fef3f2', true);
+else if (vd.ok) box(['UPI வரவு மற்றும் செலவு Bank statementடன் சரியாகப் பொருந்துகிறது ✓'], '#067647', '#ecfdf3', true);
+else { const ls = ['UPI வரவு மற்றும் செலவு Bank statementடன் பொருந்தவில்லை']; if (!vd.inc.ok) ls.push('வரவு: செயலி ' + tdFmtMoney(vd.inc.app) + ' | வங்கி ' + tdFmtMoney(vd.inc.bank)); if (!vd.exp.ok) ls.push('செலவு: செயலி ' + tdFmtMoney(vd.exp.app) + ' | வங்கி ' + tdFmtMoney(vd.exp.bank)); box(ls, '#b42318', '#fef3f2', true); }
+}
+y += 12; const fl = 10.5 * 1.5;
+txt('இந்தப் பதிவைப் பதிவிறக்கியவர்: ' + who + (roleTxt ? ' (' + roleTxt + ')' : ''), W / 2, base(y, fl, 10.5), 10.5, 400, '#444', 'center'); y += fl;
+txt(when, W / 2, base(y, fl, 10.5), 10.5, 400, '#444', 'center'); y += fl;
+y += 14;
+return Math.ceil(y);
+}
+function renderTodayCanvas(c) {
+const S = 2.25, W = 480;
+const H = drawTodayCanvas(c, null);
+const cv = document.createElement('canvas');
+cv.width = Math.round(W * S); cv.height = Math.round(H * S);
+const ctx = cv.getContext('2d');
+ctx.scale(S, S);
+ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+drawTodayCanvas(c, cv);
+return cv;
+}
 function downloadTodayImage() {
 const src = document.getElementById('todaySheet');
 if (!src) return;
 const btn = document.querySelector('#todayModalBody [data-action="today-download"]');
 if (btn) btn.disabled = true;
-const stage = document.createElement('div');
-stage.style.cssText = 'position:fixed;left:-10000px;top:0;width:480px;background:#fff;padding:12px;';
-stage.innerHTML = todaySheetHtml(computeToday());
-document.body.appendChild(stage);
-const fin = function () { if (stage.parentNode) stage.parentNode.removeChild(stage); if (btn) btn.disabled = false; };
+const fin = function () { if (btn) btn.disabled = false; };
 const fonts = (document.fonts && document.fonts.load)
-? Promise.all(['400 12px "TallyLat"', '700 12px "TallyLat"', '400 12px "TallyTa"'].map(function (f) { return document.fonts.load(f, 'அ A 1').catch(function () { return null; }); })).then(function () { return null; })
+? Promise.all(['400 12px "TallyLat"', '700 12px "TallyLat"', '400 12px "TallyTa"', '700 12px "TallyTa"'].map(function (f) { return document.fonts.load(f, 'அ A 1 ₹').catch(function () { return null; }); }))
 : Promise.resolve();
-ensurePdfLibraries()
-.then(function () { return Promise.race([fonts, new Promise(function (r) { setTimeout(r, 4000); })]); })
-.then(function () { return window.html2canvas(stage, { scale: 2, backgroundColor: '#ffffff', useCORS: true }); })
-.then(function (canvas) {
+Promise.race([fonts, new Promise(function (r) { setTimeout(r, 4000); })])
+.then(function () {
+const canvas = renderTodayCanvas(computeToday());
 return new Promise(function (resolve, reject) { canvas.toBlob(function (bl) { bl ? resolve(bl) : reject(new Error('blob')); }, 'image/png'); });
 })
 .then(function (blob) { return shareFileForUser(blob, 'Summary ' + state.today.date + '.png'); })
@@ -6178,6 +6811,7 @@ if (data.Category) parts.push('Type: ' + data.Category);
 if (data.Description) parts.push('Desc: ' + data.Description);
 if (data.ReceiverName) parts.push('Receiver: ' + data.ReceiverName);
 if (data.Amount !== undefined) parts.push('Amt: ' + formatINR(data.Amount));
+if (data.PaymentMode && !data.ReceiptNo && !data.Name) parts.push('Mode: ' + data.PaymentMode);
 if (data.Due !== undefined && Number(data.Due) > 0) parts.push('Due: ' + formatINR(data.Due));
 if (data.Cancelled === true || String(data.Status || '').toLowerCase() === 'cancelled') parts.push('Cancelled');
 if (String(data.Deleted || '').toUpperCase() === 'YES' || String(req.ActionType || '').toLowerCase() === 'delete') parts.push('Delete Record');
@@ -6246,6 +6880,7 @@ ExpenseType: proposed.Category !== undefined ? proposed.Category : (row.ExpenseT
 Description: proposed.Description !== undefined ? proposed.Description : row.Description,
 ReceiverName: proposed.ReceiverName !== undefined ? proposed.ReceiverName : row.ReceiverName,
 Amount: proposed.Amount !== undefined ? Number(proposed.Amount) : Number(row.Amount || 0),
+PaymentMode: proposed.PaymentMode !== undefined ? (normalizePaymentMode(proposed.PaymentMode) === 'UPI' ? 'UPI' : 'Cash') : (row.PaymentMode === 'UPI' ? 'UPI' : 'Cash'),
 Deleted: '',
 Status: 'Active',
 UpdatedBy: approverName,
@@ -6334,6 +6969,7 @@ mergedRowFields.ExpenseType = String(mergedRowFields.Category || '');
 mergedRowFields.Description = String(mergedRowFields.Description || '');
 mergedRowFields.ReceiverName = String(mergedRowFields.ReceiverName || '');
 mergedRowFields.Amount = Number(mergedRowFields.Amount) || 0;
+mergedRowFields.PaymentMode = (normalizePaymentMode(mergedRowFields.PaymentMode) === 'UPI') ? 'UPI' : 'Cash';
 mergedRowFields.Deleted = actTypeLower === 'delete' ? 'YES' : '';
 mergedRowFields.Status = actTypeLower === 'delete' ? 'Deleted' : 'Active';
 }
@@ -6519,6 +7155,7 @@ if (obj.Category) lines.push('<div><span class="text-slate-500">Type:</span> <st
 if (obj.Description) lines.push('<div><span class="text-slate-500">Desc:</span> <strong>' + escapeHtml(obj.Description) + '</strong></div>');
 if (obj.ReceiverName) lines.push('<div><span class="text-slate-500">Receiver:</span> <strong>' + escapeHtml(obj.ReceiverName) + '</strong></div>');
 if (obj.Amount !== undefined) lines.push('<div><span class="text-slate-500">Amt:</span> <strong class="text-rose-800">' + escapeHtml(formatINR(obj.Amount)) + '</strong></div>');
+if (obj.PaymentMode) lines.push('<div><span class="text-slate-500">Mode:</span> <strong>' + escapeHtml(normalizePaymentMode(obj.PaymentMode)) + '</strong></div>');
 }
 return lines.length > 0 ? lines.join('') : '<span class="text-[11px] text-slate-500">-</span>';
 }
@@ -7014,6 +7651,7 @@ return (
 '<td class="px-3 py-2.5 font-extrabold text-rose-800">' + escapeHtml(e.Category) + '</td>' +
 '<td class="px-3 py-2.5">' + escapeHtml(e.Description) + '</td>' +
 '<td class="px-3 py-2.5 whitespace-nowrap font-semibold">' + escapeHtml(e.ReceiverName || '-') + '</td>' +
+'<td class="px-3 py-2.5 whitespace-nowrap">' + escapeHtml(e.PaymentMode === 'UPI' ? 'UPI' : 'Cash') + '</td>' +
 '<td class="px-3 py-2.5 whitespace-nowrap text-right font-extrabold text-rose-700">' + escapeHtml(formatINR(e.Amount)) + '</td>' +
 '</tr>'
 );
@@ -7032,11 +7670,12 @@ body.innerHTML =
 '<th class="px-3 py-2.5">' + escapeHtml(tr('colCategory')) + '</th>' +
 '<th class="px-3 py-2.5">' + escapeHtml(tr('colDesc')) + '</th>' +
 '<th class="px-3 py-2.5">' + escapeHtml(tr('colReceiver')) + '</th>' +
+'<th class="px-3 py-2.5">' + escapeHtml(tr('colMode')) + '</th>' +
 '<th class="px-3 py-2.5 text-right">' + escapeHtml(tr('colAmount')) + '</th>' +
 '</tr>' +
 '</thead>' +
 '<tbody class="divide-y divide-slate-200">' +
-(rows || '<tr><td colspan="6" class="px-3 py-6 text-center text-slate-500">' + escapeHtml(tr('noDataText')) + '</td></tr>') +
+(rows || '<tr><td colspan="7" class="px-3 py-6 text-center text-slate-500">' + escapeHtml(tr('noDataText')) + '</td></tr>') +
 '</tbody>' +
 '</table>' +
 '</div>';
@@ -7701,9 +8340,9 @@ title: tr('detExpenseOpt'),
 subtitle: (state.detFromDate || state.detToDate)
 ? ((state.detFromDate ? formatDisplayDate(state.detFromDate) : 'Start') + ' to ' + (state.detToDate ? formatDisplayDate(state.detToDate) : 'Today'))
 : tr('viewAllLabel'),
-headers: [tr('colSno'), tr('colDate'), tr('colCategory'), tr('colDesc'), tr('colReceiver'), tr('colAmount')],
+headers: [tr('colSno'), tr('colDate'), tr('colCategory'), tr('colDesc'), tr('colReceiver'), tr('colMode'), tr('colAmount')],
 rows: filteredExp.map(function (e, i) {
-return [String(i + 1), formatDisplayDate(e.Date), e.Category, e.Description, e.ReceiverName || '-', formatINR(e.Amount)];
+return [String(i + 1), formatDisplayDate(e.Date), e.Category, e.Description, e.ReceiverName || '-', (e.PaymentMode === 'UPI' ? 'UPI' : 'Cash'), formatINR(e.Amount)];
 }),
 totalsLine: tr('totalCountLabel') + ': ' + filteredExp.length + '  |  ' + tr('totalAmountLabel') + ': ' + formatINR(totExpAmt)
 };
@@ -7715,6 +8354,7 @@ return (
 '<td class="px-3 py-2 font-extrabold text-rose-800">' + escapeHtml(e.Category) + '</td>' +
 '<td class="px-3 py-2">' + escapeHtml(e.Description) + '</td>' +
 '<td class="px-3 py-2 whitespace-nowrap font-semibold">' + escapeHtml(e.ReceiverName || '-') + '</td>' +
+'<td class="px-3 py-2 whitespace-nowrap">' + escapeHtml(e.PaymentMode === 'UPI' ? 'UPI' : 'Cash') + '</td>' +
 '<td class="px-3 py-2 whitespace-nowrap text-right font-extrabold text-rose-700">' + escapeHtml(formatINR(e.Amount)) + '</td>' +
 '</tr>'
 );
@@ -7735,11 +8375,12 @@ buildPdfButtonHtml() +
 '<th class="px-3 py-2.5">' + escapeHtml(tr('colCategory')) + '</th>' +
 '<th class="px-3 py-2.5">' + escapeHtml(tr('colDesc')) + '</th>' +
 '<th class="px-3 py-2.5">' + escapeHtml(tr('colReceiver')) + '</th>' +
+'<th class="px-3 py-2.5">' + escapeHtml(tr('colMode')) + '</th>' +
 '<th class="px-3 py-2.5 text-right">' + escapeHtml(tr('colAmount')) + '</th>' +
 '</tr>' +
 '</thead>' +
 '<tbody class="divide-y divide-slate-200">' +
-(rowsHtml || '<tr><td colspan="6" class="px-3 py-6 text-center text-slate-500">' + escapeHtml(tr('noDataText')) + '</td></tr>') +
+(rowsHtml || '<tr><td colspan="7" class="px-3 py-6 text-center text-slate-500">' + escapeHtml(tr('noDataText')) + '</td></tr>') +
 '</tbody>' +
 '</table>' +
 '</div>';
@@ -8903,6 +9544,8 @@ function buildStatementFilterBarHtml(stmtType, sortHtml) {
 const chips = [['all', 'v2ChipAll'], ['today', 'v2ChipToday'], ['week', 'v2ChipWeek']];
 if (stmtType === 'income' || stmtType === 'due' || stmtType === 'recent') {
 chips.push(['cash', 'v2ChipCash'], ['upi', 'v2ChipUpi'], ['bank', 'v2ChipBank']);
+} else if (stmtType === 'expense') {
+chips.push(['cash', 'v2ChipCash'], ['upi', 'v2ChipUpi']);
 }
 const cur = state.stmtChip || 'all';
 const open = !!state.v2FilterOpen;
@@ -9204,6 +9847,8 @@ const sm = document.getElementById('statementModal');
 renderStatementModal((sm && sm.getAttribute('data-current-stmt')) || 'income');
 return;
 }
+if (action === 'open-bank-modal') { bkOpen(); return; }
+if (action.indexOf('bank-') === 0) { handleBankAction(action, actionEl); return; }
 if (action === 'open-tally-modal') {
 openTallyModal();
 return;
@@ -9867,7 +10512,7 @@ initApp();
 <script id="appUpdateCheck">
 /* APP_BUILD: change this value every time a new index.html is uploaded */
 (function () {
-  var APP_BUILD = '2027-01-01-r43';
+  var APP_BUILD = '2027-01-02-r49';
   var shown = false, busy = false;
   function ta() { try { return (document.documentElement.lang || '').indexOf('ta') === 0 || /[\u0B80-\u0BFF]/.test((document.getElementById('dashMenuLabel') || {}).textContent || ''); } catch (_) { return false; } }
   function banner() {
